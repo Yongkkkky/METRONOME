@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>METRONOME</title>
 <meta name="description" content="무대용 메트로놈 · 셋리스트 · 탭 템포 · 오프라인">
-<meta name="stage-metronome-build" content="8424f5cdcf39">
+<meta name="stage-metronome-build" content="66efa6235766">
 <meta name="theme-color" content="#d4d2cf">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2900,7 +2900,7 @@ function toast(t,ms){var el=$('toast');el.textContent=t;el.hidden=false;clearTim
 var ctx=null,master=null,epoch=null,bufs={},rates={accent:1,normal:1,sub:1},customBuf=null;
 var ctxBorn=0,playing=false,sched=null,worker=null,fallbackTimer=0,silentEl=null,wakeLock=null;
 var LV={accent:1,normal:.8,sub:.45};
-var WK_FILE='metro-worklet63.js',WK_SRC="/* 스테이지 메트로놈 — 오디오 스레드 클릭 엔진 (AudioWorklet, v44 · v57 · v63)\n   박 시각을 오디오 샘플 단위로 직접 세고, 그 자리에 클릭 소리를 섞는다.\n   페이지(화면 쪽)가 바쁘거나 잠깐 멈춰도 박이 빠지거나 흔들리지 않는다.\n   - 템포는 다음 박부터, 박자 수는 마디 시작에서 바뀐다. v63: 세분(음표)은 바로 다음 박부터 (마디 가운데여도).\n   - 50ms 넘게 지난 박은 소리 없이 건너뛰고 박 간격은 그대로 이어 간다.\n   - 박마다 화면 쪽에 'tick' 알림을 보낸다 (LCD 박 표시용).\n   - v57: 다음 박 시각이 정해지는 순간(그 앞 세분 박을 울릴 때 · 시작/다시 맞춤 때) 'next' 알림을 미리 보낸다\n     → 화면 쪽이 박 표시(깜빡임·박 동그라미)를 미리 예약해 두어, 그 순간 화면 쪽이 바빠도 제 시각에 켜짐. 소리는 그대로.\n   - v43 카운트인(GUIDE): start/resync 에 ci={n:박 수, w:[박마다 목소리 또는 null], pre:[박보다 먼저 시작할 초]} 이 오면\n     처음 n박(마디 단위)에 클릭과 함께 목소리를 섞는다.\n   - v44: 단어는 '모음이 박에 오도록' 박보다 pre 초 먼저 시작 → 한 박 앞에서 다음 단어의 시작 시각을 예약해 둔다.\n     앞 단어와 겹쳐도 그대로 둔다. 앞 단어가 다음 단어의 박까지 남아 있을 때만(템포가 갑자기 빨라짐) 30ms 페이드. */\nclass MetroProc extends AudioWorkletProcessor {\n  constructor() {\n    super();\n    this.bufs = { accent: null, normal: null, sub: null };\n    this.voices = [];\n    this.shots = [];\n    this.run = false;\n    this.nf = 0;\n    this.pos = 0;\n    this.gen = 0;\n    this.ci = null;\n    this.gsh = [];\n    this.cur = { beats: 4, sub: 1 };\n    this.cfg = { bpm: 120, beats: 4, sub: 1, pattern: [2, 1, 1, 1], subOn: true };\n    this.port.onmessage = (e) => this.onMsg(e.data);\n  }\n  onMsg(m) {\n    if (!m) return;\n    switch (m.t) {\n      case 'bufs': this.bufs = { accent: m.accent || null, normal: m.normal || null, sub: m.sub || null }; break;\n      case 'cfg': if (m.c) this.cfg = m.c; break;\n      case 'start': if (m.c) this.cfg = m.c; this.at(m.at, m.pos); this.setCi(m.ci); this.run = true; break;\n      case 'resync': if (m.c) this.cfg = m.c; this.at(m.at, m.pos); this.setCi(m.ci); break;\n      case 'stop': this.run = false; this.ci = null; this.gsh.length = 0; break;\n      case 'cancel': this.voices.length = 0; this.shots.length = 0; this.gsh.length = 0; break;\n      case 'click': this.shots.push({ f: m.at * sampleRate, k: m.k }); break;\n      case 'ping': this.port.postMessage({ t: 'pong', id: m.id, f: currentFrame }); break;\n    }\n  }\n  setCi(ci) {\n    this.ci = ci && ci.n > 0 && ci.w ? { n: ci.n | 0, w: ci.w, pre: ci.pre || [], k: 0 } : null;\n    this.gsh.length = 0;\n  }\n  at(t, pos) {\n    this.nf = Math.max(0, +t || 0) * sampleRate;\n    this.cur = { beats: (this.cfg.beats | 0) || 4, sub: (this.cfg.sub | 0) || 1 };\n    this.pos = pos | 0;\n    if (this.pos < 0 || this.pos >= this.cur.beats * this.cur.sub) this.pos = 0;\n    this.gen++;\n    if (this.pos % this.cur.sub === 0) this.next();\n  }\n  /* v57: 다음 박(세분이 아닌 박) 미리 알림 — 시각은 이미 정해진 this.nf */\n  next() {\n    const cfg = this.cfg, pos = this.pos;\n    const beats = pos === 0 ? ((cfg.beats | 0) || 4) : this.cur.beats, sub = pos === 0 ? ((cfg.sub | 0) || 1) : this.cur.sub;\n    const bi = Math.floor(pos / sub);\n    const p = cfg.pattern && cfg.pattern[bi] != null ? cfg.pattern[bi] : 1;\n    this.port.postMessage({ t: 'next', time: this.nf / sampleRate, beat: bi, beats: beats, kind: p === 2 ? 'accent' : p === 1 ? 'normal' : null, gen: this.gen });\n  }\n  add(k, off) {\n    const d = this.bufs[k];\n    if (d && d.length) this.voices.push({ d: d, p: 0, o: off > 0 ? off : 0, e: d.length, ff: -1, fl: 0, g: false });\n  }\n  /* 목소리 시작 (b = 이 단어의 박 번호). 앞 단어와 겹쳐도 그대로 */\n  addG(d, off, b) {\n    if (!d || !d.length) return;\n    this.voices.push({ d: d, p: 0, o: off > 0 ? off : 0, e: d.length, ff: -1, fl: 0, g: true, b: b | 0 });\n  }\n  /* 안전장치: b 박이 됐는데 그 앞 박의 단어가 아직 울리면(템포가 갑자기 빨라짐) 이 박부터 30ms 페이드 */\n  fadeOld(b, off) {\n    const fl = Math.max(32, Math.round(0.03 * sampleRate));\n    const v = this.voices;\n    for (let i = 0; i < v.length; i++) {\n      const x = v[i];\n      if (!x.g || x.b >= b) continue;\n      const at = x.p + Math.max(0, off - x.o);\n      if (at + fl < x.e) { x.ff = at; x.fl = fl; x.e = at + fl; }\n    }\n  }\n  tick(f0, play) {\n    const cfg = this.cfg;\n    if (this.pos === 0) this.cur = { beats: (cfg.beats | 0) || 4, sub: (cfg.sub | 0) || 1 };\n    else if (this.pos % this.cur.sub === 0) {   /* v63: 마디 가운데 박 경계 — 세분이 바뀌었으면 이 박부터 (박 번호는 그대로) */\n      const ns = (cfg.sub | 0) || 1;\n      if (ns !== this.cur.sub) { const b = this.pos / this.cur.sub; this.cur = { beats: this.cur.beats, sub: ns }; this.pos = b * ns; }\n    }\n    const beats = this.cur.beats, sub = this.cur.sub;\n    const bi = Math.floor(this.pos / sub), si = this.pos % sub;\n    let k = null;\n    if (si === 0) {\n      const p = cfg.pattern && cfg.pattern[bi] != null ? cfg.pattern[bi] : 1;\n      k = p === 2 ? 'accent' : p === 1 ? 'normal' : null;\n    } else if (cfg.subOn) k = 'sub';\n    const f = this.nf;\n    if (play && k) this.add(k, Math.floor(f) - f0);\n    let cb = -1;\n    const ci = this.ci;\n    if (si === 0 && ci) {\n      cb = ci.k;\n      const off = Math.floor(f) - f0;\n      this.fadeOld(ci.k, off);\n      if (ci.k === 0 && play && ci.w[0]) this.addG(ci.w[0], off, 0);      /* 첫 단어(원)는 박에 바로 */\n      const nk = ci.k + 1;                                                /* 다음 단어: 다음 박 - pre 에 시작하도록 예약 */\n      if (nk < ci.n && ci.w[nk]) this.gsh.push({ f: f + (60 / (+cfg.bpm || 120) - (+ci.pre[nk] || 0)) * sampleRate, d: ci.w[nk], b: nk });\n      ci.k++;\n    }\n    if (si === 0) this.port.postMessage({ t: 'tick', time: f / sampleRate, beat: bi, beats: beats, sub: sub, kind: k, late: !play, bpm: cfg.bpm, gen: this.gen, cb: cb });\n    this.nf += Math.max(0.02, 60 / (+cfg.bpm || 120) / sub) * sampleRate;\n    this.pos = (this.pos + 1) % (beats * sub);\n    if (this.run && this.pos % sub === 0) this.next();   /* v57: 다음 박 시각이 정해졌으니 미리 알림 */\n    if (this.pos === 0 && ci && ci.k >= ci.n) this.ci = null;   /* 카운트인 마디가 끝나면 곡 1박부터 */\n  }\n  process(inputs, outputs) {\n    const out = outputs[0], ch = out && out[0];\n    if (!ch) return true;\n    const N = ch.length, f0 = currentFrame, f1 = f0 + N;\n    const sh = this.shots;\n    for (let i = sh.length - 1; i >= 0; i--) {\n      const s = sh[i];\n      if (s.f < f1) { if (s.f > f0 - 0.25 * sampleRate) this.add(s.k, Math.floor(s.f) - f0); sh.splice(i, 1); }\n    }\n    if (this.run) {\n      const late = f0 - 0.05 * sampleRate;\n      let g = 0;\n      while (this.nf < f1 && g++ < 512) this.tick(f0, this.nf >= late);\n    }\n    const gs = this.gsh;\n    for (let i = gs.length - 1; i >= 0; i--) {\n      const s = gs[i];\n      if (s.f < f1) { if (s.f > f0 - 0.05 * sampleRate) this.addG(s.d, Math.floor(s.f) - f0, s.b); gs.splice(i, 1); }\n    }\n    const v = this.voices;\n    for (let i = v.length - 1; i >= 0; i--) {\n      const x = v[i], d = x.d, o = x.o, p = x.p, e = x.e;\n      const n = Math.min(N - o, e - p);\n      if (x.ff < 0) {\n        for (let j = 0; j < n; j++) ch[o + j] += d[p + j];\n      } else {\n        const ff = x.ff, fl = x.fl;\n        for (let j = 0; j < n; j++) { const q = p + j; ch[o + j] += q < ff ? d[q] : d[q] * ((e - q) / fl); }\n      }\n      x.p = p + n; x.o = 0;\n      if (x.p >= e) v.splice(i, 1);\n    }\n    for (let c = 1; c < out.length; c++) out[c].set(ch);\n    return true;\n  }\n}\nregisterProcessor('metro-proc', MetroProc);\n";
+var WK_FILE='metro-worklet70.js',WK_SRC="/* 스테이지 메트로놈 — 오디오 스레드 클릭 엔진 (AudioWorklet, v44 · v57 · v63 · GitHub v70)\n   - GitHub v70: 재생 시작('start') 시각이 오디오 스레드에 닿기 전에 이미 지나갔으면 (폰이 바쁘거나 막 새 소리 출구에 붙었을 때)\n     박 격자 전체를 지금 울릴 덩어리 첫 자리로 옮긴다 → 첫 박은 바로, 2박은 정확히 한 박 뒤 (첫 간격이 짧아져 '밀리는' 일 없음).\n   박 시각을 오디오 샘플 단위로 직접 세고, 그 자리에 클릭 소리를 섞는다.\n   페이지(화면 쪽)가 바쁘거나 잠깐 멈춰도 박이 빠지거나 흔들리지 않는다.\n   - 템포는 다음 박부터, 박자 수는 마디 시작에서 바뀐다. v63: 세분(음표)은 바로 다음 박부터 (마디 가운데여도).\n   - 50ms 넘게 지난 박은 소리 없이 건너뛰고 박 간격은 그대로 이어 간다.\n   - 박마다 화면 쪽에 'tick' 알림을 보낸다 (LCD 박 표시용).\n   - v57: 다음 박 시각이 정해지는 순간(그 앞 세분 박을 울릴 때 · 시작/다시 맞춤 때) 'next' 알림을 미리 보낸다\n     → 화면 쪽이 박 표시(깜빡임·박 동그라미)를 미리 예약해 두어, 그 순간 화면 쪽이 바빠도 제 시각에 켜짐. 소리는 그대로.\n   - v43 카운트인(GUIDE): start/resync 에 ci={n:박 수, w:[박마다 목소리 또는 null], pre:[박보다 먼저 시작할 초]} 이 오면\n     처음 n박(마디 단위)에 클릭과 함께 목소리를 섞는다.\n   - v44: 단어는 '모음이 박에 오도록' 박보다 pre 초 먼저 시작 → 한 박 앞에서 다음 단어의 시작 시각을 예약해 둔다.\n     앞 단어와 겹쳐도 그대로 둔다. 앞 단어가 다음 단어의 박까지 남아 있을 때만(템포가 갑자기 빨라짐) 30ms 페이드. */\nclass MetroProc extends AudioWorkletProcessor {\n  constructor() {\n    super();\n    this.bufs = { accent: null, normal: null, sub: null };\n    this.voices = [];\n    this.shots = [];\n    this.run = false;\n    this.fresh = false;\n    this.nf = 0;\n    this.pos = 0;\n    this.gen = 0;\n    this.ci = null;\n    this.gsh = [];\n    this.cur = { beats: 4, sub: 1 };\n    this.cfg = { bpm: 120, beats: 4, sub: 1, pattern: [2, 1, 1, 1], subOn: true };\n    this.port.onmessage = (e) => this.onMsg(e.data);\n  }\n  onMsg(m) {\n    if (!m) return;\n    switch (m.t) {\n      case 'bufs': this.bufs = { accent: m.accent || null, normal: m.normal || null, sub: m.sub || null }; break;\n      case 'cfg': if (m.c) this.cfg = m.c; break;\n      case 'start': if (m.c) this.cfg = m.c; this.at(m.at, m.pos); this.setCi(m.ci); this.run = true; this.fresh = true; break;\n      case 'resync': if (m.c) this.cfg = m.c; this.at(m.at, m.pos); this.setCi(m.ci); break;\n      case 'stop': this.run = false; this.ci = null; this.gsh.length = 0; break;\n      case 'cancel': this.voices.length = 0; this.shots.length = 0; this.gsh.length = 0; break;\n      case 'click': this.shots.push({ f: m.at * sampleRate, k: m.k }); break;\n      case 'ping': this.port.postMessage({ t: 'pong', id: m.id, f: currentFrame }); break;\n    }\n  }\n  setCi(ci) {\n    this.ci = ci && ci.n > 0 && ci.w ? { n: ci.n | 0, w: ci.w, pre: ci.pre || [], k: 0 } : null;\n    this.gsh.length = 0;\n  }\n  at(t, pos) {\n    this.nf = Math.max(0, +t || 0) * sampleRate;\n    this.cur = { beats: (this.cfg.beats | 0) || 4, sub: (this.cfg.sub | 0) || 1 };\n    this.pos = pos | 0;\n    if (this.pos < 0 || this.pos >= this.cur.beats * this.cur.sub) this.pos = 0;\n    this.gen++;\n    if (this.pos % this.cur.sub === 0) this.next();\n  }\n  /* v57: 다음 박(세분이 아닌 박) 미리 알림 — 시각은 이미 정해진 this.nf */\n  next() {\n    const cfg = this.cfg, pos = this.pos;\n    const beats = pos === 0 ? ((cfg.beats | 0) || 4) : this.cur.beats, sub = pos === 0 ? ((cfg.sub | 0) || 1) : this.cur.sub;\n    const bi = Math.floor(pos / sub);\n    const p = cfg.pattern && cfg.pattern[bi] != null ? cfg.pattern[bi] : 1;\n    this.port.postMessage({ t: 'next', time: this.nf / sampleRate, beat: bi, beats: beats, kind: p === 2 ? 'accent' : p === 1 ? 'normal' : null, gen: this.gen });\n  }\n  add(k, off) {\n    const d = this.bufs[k];\n    if (d && d.length) this.voices.push({ d: d, p: 0, o: off > 0 ? off : 0, e: d.length, ff: -1, fl: 0, g: false });\n  }\n  /* 목소리 시작 (b = 이 단어의 박 번호). 앞 단어와 겹쳐도 그대로 */\n  addG(d, off, b) {\n    if (!d || !d.length) return;\n    this.voices.push({ d: d, p: 0, o: off > 0 ? off : 0, e: d.length, ff: -1, fl: 0, g: true, b: b | 0 });\n  }\n  /* 안전장치: b 박이 됐는데 그 앞 박의 단어가 아직 울리면(템포가 갑자기 빨라짐) 이 박부터 30ms 페이드 */\n  fadeOld(b, off) {\n    const fl = Math.max(32, Math.round(0.03 * sampleRate));\n    const v = this.voices;\n    for (let i = 0; i < v.length; i++) {\n      const x = v[i];\n      if (!x.g || x.b >= b) continue;\n      const at = x.p + Math.max(0, off - x.o);\n      if (at + fl < x.e) { x.ff = at; x.fl = fl; x.e = at + fl; }\n    }\n  }\n  tick(f0, play) {\n    const cfg = this.cfg;\n    if (this.pos === 0) this.cur = { beats: (cfg.beats | 0) || 4, sub: (cfg.sub | 0) || 1 };\n    else if (this.pos % this.cur.sub === 0) {   /* v63: 마디 가운데 박 경계 — 세분이 바뀌었으면 이 박부터 (박 번호는 그대로) */\n      const ns = (cfg.sub | 0) || 1;\n      if (ns !== this.cur.sub) { const b = this.pos / this.cur.sub; this.cur = { beats: this.cur.beats, sub: ns }; this.pos = b * ns; }\n    }\n    const beats = this.cur.beats, sub = this.cur.sub;\n    const bi = Math.floor(this.pos / sub), si = this.pos % sub;\n    let k = null;\n    if (si === 0) {\n      const p = cfg.pattern && cfg.pattern[bi] != null ? cfg.pattern[bi] : 1;\n      k = p === 2 ? 'accent' : p === 1 ? 'normal' : null;\n    } else if (cfg.subOn) k = 'sub';\n    const f = this.nf;\n    if (play && k) this.add(k, Math.floor(f) - f0);\n    let cb = -1;\n    const ci = this.ci;\n    if (si === 0 && ci) {\n      cb = ci.k;\n      const off = Math.floor(f) - f0;\n      this.fadeOld(ci.k, off);\n      if (ci.k === 0 && play && ci.w[0]) this.addG(ci.w[0], off, 0);      /* 첫 단어(원)는 박에 바로 */\n      const nk = ci.k + 1;                                                /* 다음 단어: 다음 박 - pre 에 시작하도록 예약 */\n      if (nk < ci.n && ci.w[nk]) this.gsh.push({ f: f + (60 / (+cfg.bpm || 120) - (+ci.pre[nk] || 0)) * sampleRate, d: ci.w[nk], b: nk });\n      ci.k++;\n    }\n    if (si === 0) this.port.postMessage({ t: 'tick', time: f / sampleRate, beat: bi, beats: beats, sub: sub, kind: k, late: !play, bpm: cfg.bpm, gen: this.gen, cb: cb });\n    this.nf += Math.max(0.02, 60 / (+cfg.bpm || 120) / sub) * sampleRate;\n    this.pos = (this.pos + 1) % (beats * sub);\n    if (this.run && this.pos % sub === 0) this.next();   /* v57: 다음 박 시각이 정해졌으니 미리 알림 */\n    if (this.pos === 0 && ci && ci.k >= ci.n) this.ci = null;   /* 카운트인 마디가 끝나면 곡 1박부터 */\n  }\n  process(inputs, outputs) {\n    const out = outputs[0], ch = out && out[0];\n    if (!ch) return true;\n    const N = ch.length, f0 = currentFrame, f1 = f0 + N;\n    const sh = this.shots;\n    for (let i = sh.length - 1; i >= 0; i--) {\n      const s = sh[i];\n      if (s.f < f1) { if (s.f > f0 - 0.25 * sampleRate) this.add(s.k, Math.floor(s.f) - f0); sh.splice(i, 1); }\n    }\n    if (this.run) {\n      if (this.fresh) { this.fresh = false; if (this.nf < f0) this.nf = f0; }   /* GitHub v70: 시작 시각이 이미 지났으면 격자를 지금으로 (첫 간격 정확) */\n      const late = f0 - 0.05 * sampleRate;\n      let g = 0;\n      while (this.nf < f1 && g++ < 512) this.tick(f0, this.nf >= late);\n    }\n    const gs = this.gsh;\n    for (let i = gs.length - 1; i >= 0; i--) {\n      const s = gs[i];\n      if (s.f < f1) { if (s.f > f0 - 0.05 * sampleRate) this.addG(s.d, Math.floor(s.f) - f0, s.b); gs.splice(i, 1); }\n    }\n    const v = this.voices;\n    for (let i = v.length - 1; i >= 0; i--) {\n      const x = v[i], d = x.d, o = x.o, p = x.p, e = x.e;\n      const n = Math.min(N - o, e - p);\n      if (x.ff < 0) {\n        for (let j = 0; j < n; j++) ch[o + j] += d[p + j];\n      } else {\n        const ff = x.ff, fl = x.fl;\n        for (let j = 0; j < n; j++) { const q = p + j; ch[o + j] += q < ff ? d[q] : d[q] * ((e - q) / fl); }\n      }\n      x.p = p + n; x.o = 0;\n      if (x.p >= e) v.splice(i, 1);\n    }\n    for (let c = 1; c < out.length; c++) out[c].set(ch);\n    return true;\n  }\n}\nregisterProcessor('metro-proc', MetroProc);\n";
 var wk=null,wkMode='',wkLoad=null,wkDone=false,wkSig='',keep=null,needNew=false,hidSusp=false,grid=null,lastOut=null,ctxCount=0;
 function wkPost(m,tr){if(!wk)return false;try{wk.port.postMessage(m,tr||[]);return true}catch(e){return false}}
 function wkCfg(){return {bpm:+L.bpm||120,beats:(L.beats|0)||4,sub:(L.sub|0)||1,pattern:(L.pattern||[]).slice(0,16),subOn:!!L.subOn}}
@@ -3341,10 +3341,11 @@ function begin(){
 async function start(){
   if(!playing&&view==='perform'){var ps0=perfSong();if(ps0?liveId!==ps0.id:liveId!==null)loadLive(ps0)}   /* v43: PRESET 은 지금 값 그대로 */
   var pr=null;
-  try{pr=ensureAudio()}catch(e){}
+  if(needNew&&!playing){clearTimeout(prepT);prepT=0;try{pr=resetAudio()}catch(e){}}   /* GitHub v70: 소리 출구가 바뀐 뒤 새 엔진이 아직이면 지금 (▶ 손길 안에서) 만들고 준비 뒤 시작 — 재생 도중 갈아 끼우지 않음 */
+  else{try{pr=ensureAudio()}catch(e){}}
   if(!ctx)return;
-  /* 앱을 열고 처음 누른 게 재생이면: 오디오 스레드 엔진이 준비되길 아주 잠깐(최대 0.35초)만 기다림 */
-  if(!wk&&!wkDone&&wkLoad){try{await Promise.race([wkLoad,new Promise(function(r){setTimeout(r,350)})])}catch(e){}}
+  /* 앱을 열고 처음 누른 게 재생이면: 오디오 스레드 엔진이 준비되길 잠깐 기다림 (GitHub v70: 엔진을 막 새로 만들었으면 최대 0.9초 · 아니면 0.35초) */
+  if(!wk&&!wkDone&&wkLoad){var wt=Date.now()-ctxBorn<3000?900:350;try{await Promise.race([wkLoad,new Promise(function(r){setTimeout(r,wt)})])}catch(e){}}
   if(!ctx||playing)return;
   if(ctx.state==='running'){begin();return}
   try{await pr}catch(e){}
@@ -3353,6 +3354,7 @@ async function start(){
 }
 function stop(){
   playing=false;
+  if(devPlay){devPlay=false;needNew=true;prepNew()}   /* GitHub v70: 재생 중 소리 출구가 바뀌었으면 끝난 지금 새 엔진 준비 */
   if(sched)sched.stop();
   wkPost({t:'stop'});
   stopTimer();cancelScheduled();releaseWake();
@@ -3444,10 +3446,13 @@ try{
   if(navigator.audioSession&&navigator.audioSession.addEventListener)
     navigator.audioSession.addEventListener('statechange',function(){if(ctx&&playing)setTimeout(outGap,200)});
 }catch(e){}
-/* 이어폰/블루투스 등 소리 출구가 바뀌면: 표시만 해 두고, 멈춘 상태에서 다음에 손을 뗄 때 새 엔진 (재생 중엔 iOS가 알아서 옮겨 줌) */
+/* GitHub v70: 소리 출구가 바뀌면 (클릭 라인 · 이어폰) — 멈춰 있을 땐 바로 새 엔진을 미리 준비 (▶ 를 누를 땐 이미 준비 끝)
+   재생 중엔 갈아 끼우지 않음 (iOS 가 옮겨 줌 · 소리가 진짜 멈추면 1초 감시가 복구) · 재생이 끝나면 그때 준비 */
+var devPlay=false,prepT=0;
+function prepNew(){clearTimeout(prepT);prepT=setTimeout(function(){prepT=0;if(!playing&&needNew){try{resetAudio()}catch(e){}}},150)}
 try{
   if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener){
-    navigator.mediaDevices.addEventListener('devicechange',function(){if(ctx)needNew=true});
+    navigator.mediaDevices.addEventListener('devicechange',function(){if(!ctx)return;if(playing){devPlay=true;setTimeout(function(){try{outGap()}catch(e){}},300);return}needNew=true;prepNew()});
   }
 }catch(e){}
 function hideWarn(){clearTimeout(warnT);warnT=0;var w=$('warn');w.hidden=true;warnShown=false;setStatus(playing?'run':'ready')}
@@ -4483,16 +4488,20 @@ function drawVol(act){
    볼륨 · 키 9개 묶음을 LCD 아래 ~ 화면 아래 한가운데에: 키 판 위 여백(--g69t)을 늘린 만큼 맨 아래 띠(lfoot)를 줄임 → LCD · 송리스트 칸은 안 움직임
    송 5곡 (고른 곡 + 위아래 2곡씩): 줄 간격 · 고른 곡 글씨를 칸 높이로 정함 · 위아래 곡 제목 글씨 크기는 그대로 (16.9px) */
 var G69K={d:0,w:0,h:0};   /* LIVE 에서 잰 키 묶음 가운데 여백 · 그때 화면 크기 */
+window.__g69re=function(){if(view==='perform'||view==='practice')gh69Layout()};   /* v70 볼륨 트랙을 처음 맞춘 뒤 판 나누기 다시 */
 function gh69Layout(){
   var pf=$('perform'),pl=pf&&pf.querySelector('.lsec.plate'),list=$('lList');if(!pf||!pl)return;
   var live=view==='perform'&&!pf.hidden,nl=LIH0,was=LIH;
-  pf.classList.remove('g69');pl.style.flex='';pf.style.removeProperty('--g69t');G69.on=false;
+  pf.classList.remove('g69');pl.style.flex='';pf.style.removeProperty('--g69t');G69.on=false;G69.Se=0;
   var lf=pf.querySelector('.lfoot');if(lf)lf.style.flexBasis='';
   if(live){
     var P0=pl.getBoundingClientRect().height;
     if(P0>0){
-      var P1=P0;   /* 칸 높이 그대로 */
-      pf.classList.add('g69');
+      /* GitHub v70: LCD 를 화면 높이의 3.5% 위로 = 송리스트 칸이 그만큼 작아짐 (칸은 CSS 최소 높이 · 120 아래로 안 줄임 → 작은 화면은 덜 / 안 올림)
+         남는 자리 = 키 판 아래 (맨 아래 띠가 채움) → 키 묶음은 LCD 아래 ~ 화면 아래 다시 가운데 · PRESET 은 같은 키 자리 (아래 PRESET 쪽) */
+      var S=Math.round(window.innerHeight*.035),Pm=Math.max(120,parseFloat(getComputedStyle(pl).minHeight)||0),Se=Math.max(0,Math.min(S,Math.floor(P0-Pm)));
+      var P1=P0;G69.Se=0;
+      pf.classList.add('g69');if(Se>0){pl.style.flex='0 0 '+(P0-Se)+'px';P1=pl.getBoundingClientRect().height;G69.Se=Math.max(0,Math.round((P0-P1)*10)/10)}   /* 실제로 올라간 양만 기록 */
       /* 5곡 자리: 고른 곡 제목 F (최대 28) + 아티스트 줄 → 바로 옆 곡 가운데 c1 = 고른 곡 반 + 이웃 반(9) + 3 · 위아래 곡 사이 n (18~30) · 칸이 넉넉하면 다섯 줄은 가운데 모임 */
       var NB=16.9,SL=14.4,c2m=P1/2-12,F=28,c1=F*1.05/2+SL/2+12,n=Math.min(30,c2m-c1);
       if(n<18){n=18;c1=c2m-18;F=Math.max(20,Math.min(28,(2*(c1-12)-SL)/1.05))}
@@ -4502,11 +4511,12 @@ function gh69Layout(){
     }
   }
   if(nl!==was){LIH=nl;wl.ch=0;if(list&&wl.entries&&wl.entries.length){tweenStop();list.scrollTop=(wl.curE||0)*LIH}}
-  if(view==='perform'||view==='practice'){alignKeys();lines36()}
+  if(view==='perform'||view==='practice'){alignKeys();lines36();if(window.__v70al)try{window.__v70al()}catch(e){}}   /* GitHub v70: 재기 전에 볼륨 트랙 = 키 9개 위~아래 (처음 켰을 때부터 키 묶음 가운데) */
   var pre=view==='practice'&&!pf.hidden;
   if(G69.on||pre){   /* 볼륨 · 키 묶음 가운데: LIVE 판 (LCD 아래 ~ 화면 아래) 기준 여백 d · PRESET 도 같은 d → 화면을 바꿔도 키 · 페이더 자리 그대로 */
     var d,lh=lf?lf.getBoundingClientRect().height:0;
-    if(pre&&G69K.w===window.innerWidth&&G69K.h===window.innerHeight)d=G69K.d;   /* PRESET = 같은 화면 크기의 LIVE 에서 잰 값 그대로 */
+    if(G69.on&&G69.Se>0&&lf)lh=Math.max(lh,pf.getBoundingClientRect().bottom-lf.getBoundingClientRect().top);   /* GitHub v70: LCD 를 올려 비는 아래 자리도 맨 아래 띠 몫 (띠가 화면 끝까지) */
+    if(pre&&G69K.w===window.innerWidth&&G69K.h===window.innerHeight)d=G69K.dP;   /* GitHub v70: PRESET 여백 = LIVE 에서 준 여백 − 올린 양 (음수 = 키 판을 위로) */   /* PRESET = 같은 화면 크기의 LIVE 에서 잰 값 그대로 */
     else{
       /* LIVE 판 LCD 아랫선 = 키 판(.ctl) 윗선 = 아랫선 − (테두리 + 위 여백 + 줄 높이 + 아래 여백): 키 판 내용은 두 화면이 같고 아래에 붙어 있어서 PRESET 에서도 셀 수 있음
          (PRESET 에서 화면을 잠깐 LIVE 로 바꿔 재면 송리스트 스크롤이 건드려져 곡이 바뀜 → 안 씀) · 작은 화면은 v68 도 두 화면 키 자리가 달라서 LIVE 에서 잰 값을 씀 */
@@ -4517,11 +4527,22 @@ function gh69Layout(){
       var ks=document.querySelectorAll('#keys .key');if(ks.length){rs.push(ks[0].getBoundingClientRect());rs.push(ks[ks.length-1].getBoundingClientRect())}   /* 묶음 = VOLUME 글씨 ~ 페이더 · 키캡 (홈 그림자 빼고) */
       var top=Math.min.apply(null,rs.map(function(r){return r.top})),bot=Math.max.apply(null,rs.map(function(r){return r.bottom}));
       d=tr.length?Math.round(((pb-bot)-(top-lcdB))/2*10)/10:0;
-      if(lf&&d>0.5)d=Math.min(d,Math.floor(lh*10)/10);   /* 맨 아래 띠 높이까지만 */
-      if(G69.on)G69K={d:d,w:window.innerWidth,h:window.innerHeight};
+      var dR=d;if(lf&&d>0.5)d=Math.min(d,Math.floor(lh*10)/10);   /* 맨 아래 띠 높이까지만 */
+      if(G69.on)G69K={d:d,dP:(d>0.5?d:0)-(G69.Se||0),w:window.innerWidth,h:window.innerHeight,lc:pf.querySelector('.lsec.lcd').getBoundingClientRect().height,pm:Math.max(120,parseFloat(getComputedStyle(pl).minHeight)||0),kt:null};
+      else if(pre){   /* 크기가 달라 PRESET 에서 셈: LIVE 와 같은 규칙 (LIVE 칸 높이 = LIVE LCD 윗선 − 칸 윗선 · LCD 높이 · 칸 최소 높이는 마지막 LIVE 값 — PRESET 의 칸 최소 높이는 달라서) */
+        var S7=Math.round(window.innerHeight*.035),Pm7=G69K.pm||120,P07=G69K.lc?lcdB-pl.getBoundingClientRect().top-G69K.lc:1e9,Se7=Math.max(0,Math.min(S7,Math.floor(P07-Pm7)));
+        if(P07<Pm7-0.5)d=0;   /* LIVE 가 꽉 차는 작은 화면 (칸이 최소 높이 → 키 묶음 가운데 맞춤 없음) → PRESET 도 그대로 (예전처럼 · LIVE 다녀온 뒤와 같게) */
+        else if(Se7>0){var dl=dR+Se7/2;dl=dl>0.5?Math.min(dl,Math.floor((lh+Se7)*10)/10):0;d=Math.round((dl-Se7)*10)/10}
+      }
     }
     if(lf&&d>0.5){d=Math.min(d,Math.floor(lh*10)/10);if(d>0.5)lf.style.flexBasis=Math.max(0,lh-d)+'px'}   /* 키 판이 내려간 만큼 맨 아래 띠를 줄임 (LCD · 송리스트 칸은 그대로) */
     if(d>0.5){pf.style.setProperty('--g69t',d+'px');alignKeys()}
+    if(G69.on&&G69.Se>0&&lf&&!(d>0.5))lf.style.flexBasis=Math.floor(lh*10)/10+'px';   /* GitHub v70: 가운데 맞춤이 없어도 아래 빈자리는 띠로 */
+    if(pre&&lf&&d<-0.5){   /* GitHub v70: LIVE 는 LCD 를 올려 키가 더 위 → PRESET 은 맨 아래 띠를 늘려 키 판을 그만큼 위로 (위 칸이 줄어듦) */
+      lf.style.flexBasis=Math.round((lh-d)*10)/10+'px';alignKeys();
+      if(G69K.kt!=null&&G69K.w===window.innerWidth&&G69K.h===window.innerHeight){var k7=document.querySelector('#keys .key');if(k7){var r7=k7.getBoundingClientRect().top-G69K.kt;if(Math.abs(r7)>0.3){lf.style.flexBasis=Math.max(0,Math.round((lh-d+r7)*10)/10)+'px';alignKeys()}}}   /* LIVE 키 자리에 딱 맞춤 */
+    }
+    if(G69.on){var k8=document.querySelector('#keys .key');if(k8)G69K.kt=k8.getBoundingClientRect().top}   /* LIVE 키 자리 (PRESET 이 맞춤) */
   }
   if(view==='perform'){paintWheel(null,0,true);alignArtists()}
 }
@@ -4802,7 +4823,23 @@ var pkIdx=-1;
 var pkQ='';
 function pkShow(){var q=$('pkQ');return !!pkQ||(!!q&&document.activeElement===q)}
 function pkHideTop(){var h=$('psh'),pk=$('pickL');if(!h||!pk||!h.offsetHeight)return 0;return (parseFloat(getComputedStyle(pk).paddingTop)||0)+h.offsetHeight}
-function pkSync(){var h=$('psh'),pk=$('pickL');if(!h)return;var on=pkShow();h.classList.toggle('stk',on);h.classList.toggle('sc',on&&pk.scrollTop>1)}
+function pkSync(){var h=$('psh'),pk=$('pickL');if(!h)return;var on=pkShow();h.classList.toggle('stk',on);h.classList.toggle('sc',on&&pk.scrollTop>1);pkFix()}
+/* GitHub v70: 검색 중 (칸에 커서 · 검색어 있음) = 창을 지금 자리에 고정 (아래에 붙어 있다 결과가 줄면 내려가던 것 → 키보드 뒤로 숨음) · 목록 높이 = 키보드 위 보이는 곳까지 */
+var pkH0=0;
+function pkSp7(){   /* 고정 풀린 뒤 맨 아래 빈칸 다시 (검색 중 높이로 잰 빈칸이 남으면 곡이 적을 때 창이 낮아짐) — pkRows 와 같은 셈 */
+  var pk=$('pickL'),sp=$('pksp');if(!pk||!sp||pkQ)return;sp.style.height='0px';
+  if(pk.clientHeight){var pb=parseFloat(getComputedStyle(pk).paddingBottom)||0,need=pkHideTop()+pk.clientHeight-(sp.offsetTop+pb);if(need>0)sp.style.height=Math.ceil(need)+'px'}
+}
+function pkFix(){
+  var o=$('pick'),pk=$('pickL'),bx=o&&o.querySelector('.askbox');if(!o||!pk||!bx)return;
+  if(o.hidden||!pkShow()){if(o.classList.contains('pks')){o.classList.remove('pks');o.style.removeProperty('--pkTop');o.style.removeProperty('--pkH');pkSp7()}return}
+  if(!o.classList.contains('pks')){var r=bx.getBoundingClientRect();pkH0=pk.getBoundingClientRect().height;o.style.setProperty('--pkTop',Math.max(0,Math.round(r.top))+'px');o.style.setProperty('--pkH',Math.round(pkH0)+'px');o.classList.add('pks')}
+  var vv=window.visualViewport,vt=vv?vv.offsetTop:0,vb=vv?vv.offsetTop+vv.height:window.innerHeight;
+  var bt=bx.getBoundingClientRect().top,hd=pk.getBoundingClientRect().top-bt;   /* 창 위 끝 ~ 목록 위 끝 (제목 줄) */
+  if(bt+hd+126>vb){bt=Math.max(vt+8,vb-hd-126);o.style.setProperty('--pkTop',Math.round(bt)+'px')}   /* 창이 낮아서 (곡이 적음) 검색칸 · 결과가 키보드에 가리면 → 창을 그만큼만 위로 (결과 120 이 보이게) */
+  o.style.setProperty('--pkH',Math.round(Math.max(120,Math.min(pkH0,vb-(bt+hd)-6)))+'px');
+}
+try{if(window.visualViewport){visualViewport.addEventListener('resize',pkFix);visualViewport.addEventListener('scroll',pkFix)}}catch(e){}
 function pkRows(){
   var pk=$('pickL'),h=$('psh'),q=pkQ,cnt=0,n=pk.lastChild,p;
   while(n){p=n.previousSibling;if(n!==h)pk.removeChild(n);n=p}
@@ -4826,6 +4863,7 @@ function openPick(i){
   var st=sets[i];if(!st)return;pkIdx=i;
   $('pickT').textContent='‘'+(st.name||'셋 리스트')+'’에 곡 추가';
   var q=$('pkQ');if(q){q.value='';$('pkQx').hidden=true}pkQ='';   /* 열 때마다 검색어 비움 */
+  var o7=$('pick');o7.classList.remove('pks');o7.style.removeProperty('--pkTop');o7.style.removeProperty('--pkH');   /* GitHub v70: 열 때 = 원래 자리 (아래) */
   $('pick').hidden=false;pkRows();
   $('pickL').scrollTop=pkHideTop();   /* 검색칸은 숨긴 채로 열림 */
 }
@@ -5473,7 +5511,17 @@ initDb(0);
   var tm = 0; function later(){ clearTimeout(tm); tm = setTimeout(align, 120); }
   addEventListener('resize', later);
   new MutationObserver(later).observe(H, {attributes: true, attributeFilter: ['data-view']});
-  setTimeout(align, 400);
+  window.__v70al = align;   // GitHub v70: 판 나누기(gh69Layout)가 키 묶음을 재기 전에 부름 → 처음 켰을 때부터 가운데 (PRESET 다녀와도 안 움직임)
+  function first(){ try { align(); if (window.__g69re) window.__g69re(); } catch (e) {} }
+  first(); setTimeout(first, 400);
 })();
 </script>
+<style id="gh70">
+/* GitHub v70: 곡 추가 창 — 옆으로 안 밀림 (위아래만) · 검색 중엔 창 고정 · 결과는 검색칸 바로 아래부터 */
+#pick,#pick .askbox{touch-action:pan-y;overscroll-behavior:contain}
+#pick .picker{overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain}
+#pick.pks{align-items:start}
+#pick.pks .askbox{margin-top:var(--pkTop,0px)}
+#pick.pks .picker{height:var(--pkH,58vh);max-height:none}
+</style>
 </body></html>

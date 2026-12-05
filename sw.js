@@ -4,10 +4,10 @@
    - GitHub 에 새 파일을 올리면 이 파일의 BUILD 가 바뀌어서, 브라우저가 뒤에서 새 버전을 통째로 받아 둔다
      → 다음에 앱을 열 때 새 버전. (받는 중에 끊기면 예전 버전 그대로 · 다음에 다시 받음)
    - 글꼴(Google Fonts)도 한 번 받으면 기기에 둔다. */
-const BUILD = '8424f5cdcf39';
+const BUILD = '66efa6235766';
 const APP = 'stage-metronome-' + BUILD;
 const FONTS = 'stage-metronome-fonts';
-const FILES = ["index.html", "metro-worklet63.js", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
+const FILES = ["index.html", "metro-worklet70.js", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap';
 
 self.addEventListener('install', (e) => {
