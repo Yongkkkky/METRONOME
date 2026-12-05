@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>METRONOME</title>
 <meta name="description" content="무대용 메트로놈 · 셋리스트 · 탭 템포 · 오프라인">
-<meta name="stage-metronome-build" content="fd096a440178">
+<meta name="stage-metronome-build" content="8424f5cdcf39">
 <meta name="theme-color" content="#d4d2cf">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2264,6 +2264,33 @@ html[data-sss] #lib #lbody .lg.live>.lr.set{background:transparent;box-shadow:no
 #gear .gbk .gk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:0}
 #gear .gbk .gnote{margin-top:11px;white-space:normal}
 
+/* ===================== v69 메인 (2026-12-01): LCD 자리는 그대로 (올리기 없음) =====================
+   볼륨 · 키 묶음 = LCD 아래 ~ 화면 아래 한가운데 (--g69t = 키 판 위에 더하는 여백 · 그만큼 맨 아래 띠가 줄어듦) */
+#perform .ctl{padding-top:calc(var(--G) - 13px + var(--kx) + var(--g69t,0px))}
+/* 송 5곡: 줄 간격(--lih) · 고른 곡 제목 글씨(--ltF) 는 앱이 칸 높이로 정함 · 위아래 곡 제목 크기는 그대로 (배율로 맞춤) */
+#perform.g69 .it{height:var(--lih,52px)}
+#perform.g69 .lsp{height:calc(50% - var(--lih,52px) / 2)}
+#perform.g69 .it .t{font-size:var(--ltF,35px);line-height:1.05}
+#perform.g69 .it .s{font-size:12.5px;line-height:1.15}
+/* 위아래 끝 곡도 보이게: 흐려지는 띠를 칸 끝 4% 로 */
+#perform.g69 .pk{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 4%,#000 96%,transparent 100%)}
+
+/* VOLUME 글씨 = 아래 눈금 가로선 (43px) 양끝에 딱 맞게 · 가운데 (글씨 크기 그대로)
+   Chakra Petch 400 9.5px 'VOLUME' 잉크 폭 = 36.09 + 자간 5칸 → 자간 1.382px 이면 43.00 · V 왼쪽 여백 .24px 만큼 당김 */
+#perform .fad .lb{width:43px;flex:none;letter-spacing:1.382px;white-space:nowrap;text-align:left;text-indent:-.24px;overflow:visible}
+
+/* PRESET 명판: MODE 02 옆 + (SONGS 명판 + 와 같은 검정 블록 · 같은 자리 관계: + 위 = MODE 글씨 위 − 3 · MODE = + 왼쪽 16) */
+#perform .pmB .npC{right:76px}
+#perform .pmt .pradd{position:absolute;right:22px;top:calc(var(--ph,124px) * .19 - 3px);z-index:3;width:38px;height:32px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:4px;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(135deg,#2c2c2a,#282826 50%,#262624);color:#e6e3da;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 1px 0 0 rgba(255,255,255,.06),inset 0 -2px 0 rgba(0,0,0,.35),0 0 0 1.5px #0b0a09,0 2px 3px rgba(18,14,10,.3)}
+#perform .pmt .pradd b{font:500 21px/1 var(--n-ft);color:#ff7a3d;margin-top:-2px}
+#perform .pmt .pradd:active{background:#1c1c1a;box-shadow:inset 0 2px 4px rgba(0,0,0,.75),0 0 0 1.5px #0b0a09,0 1px 1px rgba(18,14,10,.3)}
+
+/* 셋리스트 곡 저장창: 원곡 BPM 칸도 바꿀 수 있음 (SONGS 원곡에 저장) → 보통 입력칸 모양 · 버전 칸만 흐리게 */
+#ed.cp #edOrig{opacity:1;pointer-events:auto;box-shadow:inset 0 2px 3px rgba(18,14,10,.26),inset 0 0 0 1px rgba(11,10,9,.55),0 1px 0 rgba(255,255,255,.75)}
+#ed.cp #edOrig:focus{box-shadow:inset 0 2px 3px rgba(18,14,10,.26),inset 0 0 0 1.5px var(--n-orange),0 1px 0 rgba(255,255,255,.75)}
+
 </style>
 
 </head>
@@ -2283,7 +2310,7 @@ html[data-sss] #lib #lbody .lg.live>.lr.set{background:transparent;box-shadow:no
 
   <!-- ===== 연주 (v36: 새 LIVE 디자인) ===== -->
   <main id="perform" class="view">
-    <section class="lsec plate"><div class="pk" id="lList"></div><div class="pmt pmB"><span class="npH"><span class="npT">Practice</span><span class="npS">연습</span></span><span class="npC">MODE<b>02</b></span><span class="npD">30–300 BPM&ensp;PRACTICE METRONOME</span><i class="npK"></i><i class="npL"></i></div><div class="lempty" id="lEmpty" hidden>이 셋리스트는 비어 있어요.
+    <section class="lsec plate"><div class="pk" id="lList"></div><div class="pmt pmB"><span class="npH"><span class="npT">Practice</span><span class="npS">연습</span></span><span class="npC">MODE<b>02</b></span><button type="button" id="prAdd" class="pradd" aria-label="지금 BPM 으로 새 곡 만들기"><b>+</b></button><span class="npD">30–300 BPM&ensp;PRACTICE METRONOME</span><i class="npK"></i><i class="npL"></i></div><div class="lempty" id="lEmpty" hidden>이 셋리스트는 비어 있어요.
 SETS에서 곡을 추가하세요.</div></section>
     <section class="lsec lcd">
       <div class="gh" id="gh"></div>
@@ -2435,7 +2462,7 @@ SETS에서 곡을 추가하세요.</div></section>
         <p class="gnote" id="bkMsg"></p>
       </section>
 
-      <footer class="gft"><span>SOUND ENGINE</span><b id="gEng"></b><span class="gv">STAGE METRONOME&ensp;·&ensp;V68</span></footer>
+      <footer class="gft"><span>SOUND ENGINE</span><b id="gEng"></b><span class="gv">STAGE METRONOME&ensp;·&ensp;V70</span></footer>
     </div></div>
   </main>
   <nav class="tabbar" id="tabs">
@@ -3350,6 +3377,7 @@ function onTap(e){
     flash(idx,kind,null,true);tapN++;   /* v60: 탭 깜빡임 = 60% (강박·약박 상관없이) */
     /* v59: 평균 = 첫 탭 ~ 이번 탭 사이를 간격 수로 나눔 (2번째 = 2번 · 3번째 = 3번 평균 …, 최근 6번 제한 없음). 첫 탭은 BPM 그대로. 찍은 그대로 셈 */
     tapTimes.push(ts);
+    while(tapTimes.length>2&&ts-tapTimes[0]>4000)tapTimes.shift();   /* GitHub v70: 마지막 4초 동안 찍은 탭만으로 평균 (5초째엔 1초째를 버리고 2~5초째 · 6초째엔 3~6초째 …) */
     var tn=tapTimes.length,tdt=tn>=2?tapTimes[tn-1]-tapTimes[0]:0;
     if(tdt>0){L.bpm=clamp(60000*(tn-1)/tdt,30,300);if(view==='perform'){var sv=perfSong();if(sv&&liveId===sv.id&&Math.round(L.bpm)!==sv.bpm)tapTemp=true}}
     if(playing){var iv=60/L.bpm/L.sub;engResyncAt(T+iv,(idx*L.sub+1)%(L.beats*L.sub))}
@@ -3675,7 +3703,8 @@ function meterOf(v){
 }
 function accFor(n,grp){var a=[],i;for(i=0;i<n;i++)a.push(i===0?2:1);if(Array.isArray(grp)){var p=0;grp.forEach(function(g){if(p<n)a[p]=2;p+=g})}else if(grp){for(i=0;i<n;i+=grp)a[i]=2}return a}   /* 5/8 = 3+2 */
 /* ===================== v36: 새 LIVE 화면 (송리스트 휠 · LCD · 키) ===================== */
-var LIH=52,LPULL=7;   /* 송리스트: 곡 간격, 이웃 곡을 가운데 쪽으로 당기는 양 (시안 12) */
+var LIH=52,LPULL=7;
+var LIH0=LIH,G69={on:false,sc1:.483,E:0,py:7};   /* v69: LIVE 송 5곡 — on 일 때 wLook 이 이 값으로 (sc1 = 위아래 곡 배율 · E = 고른 곡과 이웃 사이 더 벌림 · py = 이웃 제목 가운데 맞춤) */   /* 송리스트: 곡 간격, 이웃 곡을 가운데 쪽으로 당기는 양 (시안 12) */
 var wl={auto:-1,autoT:0,raf:0,entries:[],sig:'',tmp:null,curE:0,last:{i:-1,t:0}};
 var WT=240,WN=12,WEASE='cubic-bezier(.33333,1,.66667,1)',wt={on:0,from:0,to:0,t0:0,tm:0,an:[]};   /* v41: 휠 이동 0.24초 — 화면 처리 쪽이 움직임 (WEASE = 1−(1−p)³ 와 똑같은 곡선) */
 var lpL={press:null,drag:null,open:-1,keep:false,closedAt:0,hDone:false,hapt:false,autoT:0};
@@ -3806,7 +3835,7 @@ function tweenEnd(){
 }
 function tweenStop(){if(wt.on)tweenEnd()}
 function wR(){if(!wl.ch){var l=$('lList');wl.ch=l?l.clientHeight:0}return Math.ceil((wl.ch||400)/2/LIH)+2}   /* 보이는 범위(곡 수) — 창 높이는 기억해 둠 */
-function wLook(a){var sc=a<1?1-.517*a:.483;return {sc:+sc.toFixed(4),op:+(a<1?1-.52*a:Math.max(.1,.48-.15*(a-1))).toFixed(3),ind:+(Math.min(1,a)*22).toFixed(2),py:+(LPULL*Math.min(1,a)/sc).toFixed(2),so:+Math.max(0,1-a*2.2).toFixed(3)}}
+function wLook(a,d){var m=Math.min(1,a),sc=G69.on?1-(1-G69.sc1)*m:(a<1?1-.517*a:.483);return {sc:+sc.toFixed(4),op:+((a<1?1-.52*a:Math.max(.1,.48-.15*(a-1)))*(G69.on&&a>2?Math.max(0,Math.min(1,(2.6-a)/.6)):1)).toFixed(3),ind:+(m*22).toFixed(2),py:+(G69.on?G69.py*m:LPULL*m/sc).toFixed(2),so:+Math.max(0,1-a*2.2).toFixed(3),ey:+(G69.on&&d?(d<0?-1:1)*G69.E*m:0).toFixed(2)}}   /* v69: d = 부호 있는 거리 → ey (고른 곡 둘레를 더 벌림) · 위아래 2곡 넘어가면 사라짐 (딱 5곡) */
 function wheelTo(i,smooth,fromY,soft){   /* soft: 손으로 돌리는 중(이미 가까움)이면 건드리지 않음 */
   var list=$('lList');if(!list)return;var top=i*LIH,its=list.querySelectorAll('.it'),n=its.length,k;
   if(soft&&wt.on&&wt.to===top)return;                        /* 이미 그리로 가는 중 */
@@ -3826,14 +3855,14 @@ function wheelTo(i,smooth,fromY,soft){   /* soft: 손으로 돌리는 중(이미
     var it2=its[k];if((k<lo||k>hi)&&!shs[k])continue;if(it2.classList.contains('drag'))continue;
     var d0=k*LIH-y0,d1=k*LIH-top;
     if(!shs[k]&&(d0>0)===(d1>0)&&Math.min(Math.abs(d0),Math.abs(d1))>=LIH){   /* 가운데를 지나지 않는 곡: 처음·끝 두 장면 + 같은 곡선이면 똑같이 움직임 (가벼움) */
-      var A0=wLook(Math.abs(d0)/LIH),A1=wLook(Math.abs(d1)/LIH);
-      an.push(it2.animate([{transform:'translateX('+A0.ind+'px) translateY('+(top-y0).toFixed(2)+'px) scale('+A0.sc+')',opacity:A0.op},{transform:'translateX('+A1.ind+'px) translateY(0px) scale('+A1.sc+')',opacity:A1.op}],{duration:WT,easing:WEASE,fill:'backwards'}));
+      var A0=wLook(Math.abs(d0)/LIH,d0),A1=wLook(Math.abs(d1)/LIH,d1);
+      an.push(it2.animate([{transform:'translateX('+A0.ind+'px) translateY('+(top-y0+A0.ey).toFixed(2)+'px) scale('+A0.sc+')',opacity:A0.op},{transform:'translateX('+A1.ind+'px) translateY('+A1.ey.toFixed(2)+'px) scale('+A1.sc+')',opacity:A1.op}],{duration:WT,easing:WEASE,fill:'backwards'}));
       continue;
     }
     var fi=[],fp=[],fs=[],p0=null,s0=null,pv=false,sv=false;
     for(var j=0;j<=WN;j++){
-      var q=wEase(j/WN),y=y0+(top-y0)*q,sh=shs[k]*(1-q),L=wLook(Math.abs((k*LIH+sh-y)/LIH));
-      fi.push({transform:'translateX('+L.ind+'px) translateY('+(sh+top-y).toFixed(2)+'px) scale('+L.sc+')',opacity:L.op});   /* 보이는 자리 = 곡 자리 + sh − y */
+      var q=wEase(j/WN),y=y0+(top-y0)*q,sh=shs[k]*(1-q),dk=(k*LIH+sh-y)/LIH,L=wLook(Math.abs(dk),dk);
+      fi.push({transform:'translateX('+L.ind+'px) translateY('+(sh+top-y+L.ey).toFixed(2)+'px) scale('+L.sc+')',opacity:L.op});   /* 보이는 자리 = 곡 자리 + sh − y */
       fp.push({transform:'translateY('+L.py+'px)'});fs.push({opacity:L.so});
       if(p0===null){p0=L.py;s0=L.so}else{if(L.py!==p0)pv=true;if(L.so!==s0)sv=true}
     }
@@ -3849,9 +3878,9 @@ function wheelTo(i,smooth,fromY,soft){   /* soft: 손으로 돌리는 중(이미
   wt.tm=setTimeout(function(){if(wt.an[0]===a0)tweenEnd()},WT+500);   /* 끝 알림이 안 오면 */
 }
 /* 휠 모양: 가운데에서 멀수록 작게 · 흐리게 · 안으로, 이웃 곡은 위아래 간격이 같도록 아래로 당김 (안쪽 요소만 움직여 스크롤 멈춤 위치는 그대로) */
-function wheelStyle(it,a,sh,s){   /* v41: 숫자는 wLook 하나로 (애니메이션 장면과 똑같이) */
-  var L=wLook(a);
-  it.style.transform='translateX('+L.ind+'px) translateY('+(+sh).toFixed(2)+'px) scale('+L.sc+')';
+function wheelStyle(it,a,sh,s,d){   /* v41: 숫자는 wLook 하나로 (애니메이션 장면과 똑같이) */
+  var L=wLook(a,d);
+  it.style.transform='translateX('+L.ind+'px) translateY('+(+sh+L.ey).toFixed(2)+'px) scale('+L.sc+')';
   var py='translateY('+L.py+'px)',w=it._w||(it._w=it.querySelector('.w')),h=it._h||(it._h=it.querySelector('.hd'));
   if(w)w.style.transform=py;if(h)h.style.transform=py;   /* 안쪽 당김도 transform 으로 (애니메이션이 같이 움직이게) */
   it.style.opacity=String(L.op);
@@ -3868,8 +3897,8 @@ function paintWheel(sy,comp,full){   /* sy: 이 스크롤 자리 기준 모습 �
     var it=its[i],s=it._s||(it._s=it.querySelector('.s'));
     if(it.classList.contains('drag')){it._far=0;it.style.transform='translateY('+(it._dy||0)+'px)';it.style.opacity='1';var w0=it._w||(it._w=it.querySelector('.w')),h0=it._h||(it._h=it.querySelector('.hd'));if(w0)w0.style.transform='translateY(0px)';if(h0)h0.style.transform='translateY(0px)';if(s)s.style.opacity='1';continue}
     var sh=it._sh||0;
-    if(!all&&!sh&&Math.abs(i-ci)>R){if(!it._far){it._far=1;wheelStyle(it,Math.max(R,4),0,s)}continue}
-    it._far=0;wheelStyle(it,Math.abs((i*LIH+sh-y)/LIH),sh+comp,s);
+    if(!all&&!sh&&Math.abs(i-ci)>R){if(!it._far){it._far=1;wheelStyle(it,Math.max(R,4),0,s,i-ci)}continue}
+    it._far=0;var dd=(i*LIH+sh-y)/LIH;wheelStyle(it,Math.abs(dd),sh+comp,s,dd);
   }
 }
 /* 손으로 돌려 가운데에 온 곡 = 바로 그 곡으로 (시안 3: 바로 바뀌기) */
@@ -4278,7 +4307,7 @@ var SUBN={1:'4분',2:'8분',3:'셋잇단',4:'16분'};
 function askSaveLive(){   /* v63: 바뀐 것만 보여 주고 저장 (이 셋리스트 곡에) */
   var v=perfSong();if(!v||liveId!==v.id)return;
   var ch=[],b=Math.round(L.bpm),m0=meterOf(v),m1=meterOf(L),c0=ciOf(v),c1=ciOf(L);
-  if(b!==v.bpm)ch.push('BPM  '+v.bpm+' → '+b);
+  if(b!==v.bpm)ch.push('BPM  '+v.bpm+' → '+b+(isCopy(v)&&vIdx[v.src]?'  (SONGS 에도)':''));   /* v69: SONGS 원곡이 있으면 거기에도 */
   if(m0!==m1)ch.push('박자  '+m0+' → '+m1);
   if(L.sub!==v.sub)ch.push('음표  '+(SUBN[v.sub]||v.sub)+' → '+(SUBN[L.sub]||L.sub));
   if(m0===m1&&L.beats===v.beats){for(var i=0;i<L.beats;i++)if(L.pattern[i]!==v.pattern[i]){ch.push('강세 바뀜');break}}
@@ -4287,6 +4316,7 @@ function askSaveLive(){   /* v63: 바뀐 것만 보여 주고 저장 (이 셋리
   ask('변경된 정보를 저장하시겠습니까?','SAVE',function(){
     var w=perfSong();if(!w||w.id!==v.id||liveId!==w.id)return;
     w.bpm=Math.round(L.bpm);w.beats=L.beats;w.sub=L.sub;w.mt=L.mt;w.pattern=L.pattern.slice();fixPattern(w);w.ci=ciOf(L);
+    var o69=isCopy(w)&&vIdx[w.src];if(o69&&o69.v.bpm!==w.bpm){o69.v.bpm=w.bpm;syncLiveIf(o69.v)}   /* v69: BPM 은 SONGS 원곡에도 */
     syncLiveIf(w);syncCopies();save();renderLib();if(view==='perform')renderPerform();toast('저장했어요');
   },ch.join('\n'));
 }
@@ -4447,6 +4477,54 @@ function drawVol(act){
 /* v43 화면 전환: 연주는 끊기지 않음.
    LIVE ↔ PRESET 은 지금 값(BPM·박자·음표)을 그대로 보여 줌. PRESET 에서 BPM을 바꿔 LIVE로 오면 LIVE 곡은 그대로, BPM은 '임시 BPM'.
    SETS 에서 곡이 바뀌었으면(셋리스트 고르기 등) LIVE·PRESET 둘 다 그 곡. SONGS '연습하기' 곡은 PRESET에만. */
+
+/* ---------- v69 (메인 · 2026-12-01): LIVE 판 나누기 ----------
+   LCD 자리는 그대로 (송리스트 칸 = 원래 높이 · LCD 올리기는 안 함)
+   볼륨 · 키 9개 묶음을 LCD 아래 ~ 화면 아래 한가운데에: 키 판 위 여백(--g69t)을 늘린 만큼 맨 아래 띠(lfoot)를 줄임 → LCD · 송리스트 칸은 안 움직임
+   송 5곡 (고른 곡 + 위아래 2곡씩): 줄 간격 · 고른 곡 글씨를 칸 높이로 정함 · 위아래 곡 제목 글씨 크기는 그대로 (16.9px) */
+var G69K={d:0,w:0,h:0};   /* LIVE 에서 잰 키 묶음 가운데 여백 · 그때 화면 크기 */
+function gh69Layout(){
+  var pf=$('perform'),pl=pf&&pf.querySelector('.lsec.plate'),list=$('lList');if(!pf||!pl)return;
+  var live=view==='perform'&&!pf.hidden,nl=LIH0,was=LIH;
+  pf.classList.remove('g69');pl.style.flex='';pf.style.removeProperty('--g69t');G69.on=false;
+  var lf=pf.querySelector('.lfoot');if(lf)lf.style.flexBasis='';
+  if(live){
+    var P0=pl.getBoundingClientRect().height;
+    if(P0>0){
+      var P1=P0;   /* 칸 높이 그대로 */
+      pf.classList.add('g69');
+      /* 5곡 자리: 고른 곡 제목 F (최대 28) + 아티스트 줄 → 바로 옆 곡 가운데 c1 = 고른 곡 반 + 이웃 반(9) + 3 · 위아래 곡 사이 n (18~30) · 칸이 넉넉하면 다섯 줄은 가운데 모임 */
+      var NB=16.9,SL=14.4,c2m=P1/2-12,F=28,c1=F*1.05/2+SL/2+12,n=Math.min(30,c2m-c1);
+      if(n<18){n=18;c1=c2m-18;F=Math.max(20,Math.min(28,(2*(c1-12)-SL)/1.05))}
+      n=Math.round(n);F=Math.round(F);var E=Math.max(0,Math.round((c1-n)*10)/10);
+      nl=n;G69.on=true;G69.E=E;G69.sc1=NB/F;G69.py=SL/2;
+      pf.style.setProperty('--lih',n+'px');pf.style.setProperty('--ltF',F+'px');
+    }
+  }
+  if(nl!==was){LIH=nl;wl.ch=0;if(list&&wl.entries&&wl.entries.length){tweenStop();list.scrollTop=(wl.curE||0)*LIH}}
+  if(view==='perform'||view==='practice'){alignKeys();lines36()}
+  var pre=view==='practice'&&!pf.hidden;
+  if(G69.on||pre){   /* 볼륨 · 키 묶음 가운데: LIVE 판 (LCD 아래 ~ 화면 아래) 기준 여백 d · PRESET 도 같은 d → 화면을 바꿔도 키 · 페이더 자리 그대로 */
+    var d,lh=lf?lf.getBoundingClientRect().height:0;
+    if(pre&&G69K.w===window.innerWidth&&G69K.h===window.innerHeight)d=G69K.d;   /* PRESET = 같은 화면 크기의 LIVE 에서 잰 값 그대로 */
+    else{
+      /* LIVE 판 LCD 아랫선 = 키 판(.ctl) 윗선 = 아랫선 − (테두리 + 위 여백 + 줄 높이 + 아래 여백): 키 판 내용은 두 화면이 같고 아래에 붙어 있어서 PRESET 에서도 셀 수 있음
+         (PRESET 에서 화면을 잠깐 LIVE 로 바꿔 재면 송리스트 스크롤이 건드려져 곡이 바뀜 → 안 씀) · 작은 화면은 v68 도 두 화면 키 자리가 달라서 LIVE 에서 잰 값을 씀 */
+      var c=pf.querySelector('.ctl'),cs=getComputedStyle(c),cr=c.getBoundingClientRect(),pb=pf.getBoundingClientRect().bottom;
+      var tr=String(cs.gridTemplateRows).split(' ').map(parseFloat).filter(function(x){return x>=0}),rh=tr.reduce(function(a,x){return a+x},0)+(parseFloat(cs.rowGap)||0)*Math.max(0,tr.length-1);
+      var lcdB=cr.bottom-(parseFloat(cs.borderTopWidth)||0)-(parseFloat(cs.paddingTop)||0)-rh-(parseFloat(cs.paddingBottom)||0)-(parseFloat(cs.borderBottomWidth)||0);
+      var rs=[pf.querySelector('.fad .lb'),$('track')].filter(Boolean).map(function(e){return e.getBoundingClientRect()});
+      var ks=document.querySelectorAll('#keys .key');if(ks.length){rs.push(ks[0].getBoundingClientRect());rs.push(ks[ks.length-1].getBoundingClientRect())}   /* 묶음 = VOLUME 글씨 ~ 페이더 · 키캡 (홈 그림자 빼고) */
+      var top=Math.min.apply(null,rs.map(function(r){return r.top})),bot=Math.max.apply(null,rs.map(function(r){return r.bottom}));
+      d=tr.length?Math.round(((pb-bot)-(top-lcdB))/2*10)/10:0;
+      if(lf&&d>0.5)d=Math.min(d,Math.floor(lh*10)/10);   /* 맨 아래 띠 높이까지만 */
+      if(G69.on)G69K={d:d,w:window.innerWidth,h:window.innerHeight};
+    }
+    if(lf&&d>0.5){d=Math.min(d,Math.floor(lh*10)/10);if(d>0.5)lf.style.flexBasis=Math.max(0,lh-d)+'px'}   /* 키 판이 내려간 만큼 맨 아래 띠를 줄임 (LCD · 송리스트 칸은 그대로) */
+    if(d>0.5){pf.style.setProperty('--g69t',d+'px');alignKeys()}
+  }
+  if(view==='perform'){paintWheel(null,0,true);alignArtists()}
+}
 function setView(v){
   stopReps();
   var from=view,ps=perfSong(),dk=v==='perform'||v==='practice';
@@ -4454,7 +4532,7 @@ function setView(v){
   if((from==='perform'||from==='practice')&&v==='lib')deckSong=ps?ps.id:null;
   view=v;if(v==='lib'&&from!=='lib')lsEnter=true;   /* v67: 송 목록에 들어오면 검색칸은 숨긴 채로 */
   $('perform').hidden=!dk;$('practice').hidden=true;$('lib').hidden=v!=='lib';$('gear').hidden=v!=='gear';if(v==='gear'&&from!=='gear'){var gs=$('gsc');if(gs)gs.scrollTop=0}
-  document.documentElement.setAttribute('data-view',v);
+  document.documentElement.setAttribute('data-view',v);gh69Layout();
   $$('#tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))});
   if(v!=='perform')closeRowL(true);
   if(dk){
@@ -4467,7 +4545,7 @@ function setView(v){
   tapEnd();
   railSync();
   render(true);
-  if(dk)requestAnimationFrame(function(){if(view==='perform'||view==='practice'){alignKeys();lines36();drawVol();if(view==='perform'){paintWheel();alignArtists()}placeDeck()}});
+  if(dk)requestAnimationFrame(function(){if(view==='perform'||view==='practice'){gh69Layout();alignKeys();lines36();drawVol();if(view==='perform'){paintWheel();alignArtists()}placeDeck()}});
 }
 /* 새로 고른 곡 → 그 곡 값. 재생 중이면 그 곡으로 바로 (카운트인이 있으면 카운트인부터) */
 function pickSong(s){var was=liveId;loadLive(s);if(playing&&ctx&&s&&was!==s.id){cancelScheduled();engResync(.15,0,ciProg(s))}}
@@ -4537,7 +4615,7 @@ $('kMeter').addEventListener('click',function(){editPanel(function(s){meterStep(
 $('kNote').addEventListener('click',function(){editPanel(function(s){s.sub=s.sub%4+1})});
 $('kGo').addEventListener('pointerdown',function(e){e.preventDefault();toggle()});   /* 재생 키: 닿는 즉시 (예전 재생 버튼과 같게) */
 $('kGo').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();toggle()}});
-window.addEventListener('resize',function(){wl.ch=0;lbW=0;if(view==='perform'){renderPanel();paintWheel();drawVol();alignKeys();lines36();alignArtists();placeDeck()}else if(view==='practice'){renderPanel();drawVol();alignKeys();placeDeck()}});
+window.addEventListener('resize',function(){wl.ch=0;lbW=0;if(view==='perform'||view==='practice')gh69Layout();if(view==='perform'){renderPanel();paintWheel();drawVol();alignKeys();lines36();alignArtists();placeDeck()}else if(view==='practice'){renderPanel();drawVol();alignKeys();placeDeck()}});
 
 
 /* ---------- Library ---------- */
@@ -4568,15 +4646,16 @@ function openEd(mode,sg,v,live){
   $('edLabel').value=mode==='edit'||cp?v.label:'';
   $('edBpm').value=mode==='new'?120:(live?Math.round(L.bpm):v.bpm);
   $('edOrig').value=(mode==='edit'||cp)&&v.orig?v.orig:'';
-  $('edLabel').readOnly=$('edOrig').readOnly=cp;
-  $('edLabel').placeholder=cp?'없음':'예: Elevation';$('edOrig').placeholder=cp?'없음':'';
+  $('edLabel').readOnly=cp;$('edOrig').readOnly=false;   /* v69: 셋 곡도 원곡 BPM 바꿈 (Songs 원곡에 저장) */
+  $('edLabel').placeholder=cp?'없음':'예: Elevation';$('edOrig').placeholder='';
   $('ed').classList.toggle('cp',cp);$('edNote').hidden=!cp;
-  if(cp)$('edNote').textContent='이름·버전·원곡 BPM은 리스트 탭의 원곡에서만 바꿀 수 있어요. 여기서는 이 셋리스트 곡의 '+(live?'BPM·박자':'BPM')+'만 저장돼요.';
+  if(cp)$('edNote').textContent=(vIdx[v.src]?'BPM · 원곡 BPM 은 SONGS 원곡에도 같이 저장돼요.'+(live?' 박자 · 음표는 이 셋리스트 곡에만.':''):'SONGS 에 원곡이 없어서 이 셋리스트 곡에만 저장돼요.')+' 이름 · 버전은 SONGS 에서 바꿔요.';
   $('ed').hidden=false;
   if(mode==='new')setTimeout(function(){$('edName').focus()},60);
 }
 function closeEd(){$('ed').hidden=true;edCtx=null;$('edLabel').readOnly=$('edOrig').readOnly=false;$('ed').classList.remove('cp')}
 $('edNo').addEventListener('click',closeEd);
+$('prAdd').addEventListener('click',function(e){e.stopPropagation();openEd('new',null,null,false);$('edBpm').value=Math.round(L.bpm);if(edCtx)edCtx.pr=true});   /* v69: PRESET + = 지금 템포로 새 곡 (Songs 새 곡 창 그대로 · PRESET 곡은 안 바뀜) */
 $('edOk').addEventListener('click',function(){
   var c=edCtx;if(!c)return;
   var bpm=clamp(parseInt($('edBpm').value,10)||120,30,300);
@@ -4585,8 +4664,10 @@ $('edOk').addEventListener('click',function(){
   if(c.mode==='new'){
     var s=mkSong($('edName').value.trim()||('곡 '+(lib.length+1)),{bpm:bpm,label:label,orig:orig});
     lib.push(s);reindex();
-  }else if(c.mode==='cedit'){   /* 셋리스트 복사본: 설정값만 저장, 원곡은 그대로 */
+    if(c.pr)toast('SONGS 에 만들었어요 · '+s.name+' '+bpm+' BPM');
+  }else if(c.mode==='cedit'){   /* 셋리스트 복사본: 설정값 저장 + v69: BPM · 원곡 BPM 은 원곡(Songs)에도 */
     c.v.bpm=bpm;
+    var o69=vIdx[c.v.src];if(o69){o69.v.bpm=bpm;o69.v.orig=orig;syncLiveIf(o69.v)}else c.v.orig=orig;   /* 원곡이 지워진 셋 곡 = 그 곡에만 */
     if(c.live){c.v.beats=L.beats;c.v.sub=L.sub;c.v.mt=L.mt;c.v.pattern=L.pattern.slice();fixPattern(c.v);c.v.ci=ciOf(L)}
     syncLiveIf(c.v);
   }else if(c.mode==='ver'){
@@ -5348,4 +5429,51 @@ initDb(0);
 })();
 </script>
 
+<style id="v70vol">
+/* v70 볼륨 (볼륨 눈금 시안 C · 중간 · .75 · 새 간격 · 3D 홈) */
+#perform .track .tk, #perform .track .tn { display: none }
+#perform .track .vs { position: absolute; pointer-events: none; z-index: 0; top: calc(18px + (100% - 36px) * var(--f, 0)) }
+#perform .vs.tk2 { left: calc(50% + 10.89px); width: 9px; height: .75px; margin-top: -.375px; background: rgba(40,38,34,.78) }
+#perform .vs.tk2.mn { width: 5px; background: rgba(40,38,34,.6) }
+#perform .vs.nm { left: calc(50% + 23.89px); font: 400 8px var(--n-ft); letter-spacing: .04em; color: var(--n-print); transform: translateY(-52%); white-space: nowrap }
+#perform .vs.vl { left: calc(50% - 26.89px); transform: translate(-50%, -50%) rotate(-90deg); font: 400 9.5px var(--n-ft); letter-spacing: .3em; color: var(--n-print); white-space: nowrap }
+#perform .fad .lb { visibility: hidden }
+#perform .track .slot { top: 6px; bottom: 6px; background: none; box-shadow: none; overflow: visible }
+#perform .track .slot::before, #perform .track .slot::after { content: ""; position: absolute; left: -3px; right: -3px; width: auto; height: auto; margin: 0; border-radius: 0; box-shadow: none; pointer-events: none }
+#perform .track .slot::before { top: -3px; bottom: -3px; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAtCAYAAADoSujCAAAE70lEQVR4Xu1Zz28bRRT+dmMXxyaJ14JWRLHbktT54Sp1k1Qc6AHBgQMXVDigHipx4MqpBy6Ickf8Hxw5UgFXcGoXqTRO4gghcUloEofSNbjE60VvZ8Y7Xnt3vBu7ueSTVs7uzs573/s5MwHOcIYznOE0oQ1ROM2lAxjjF/0t5m8DzmXxX/rbHobsYRAgheMAXgKQkC56RiQIxwD+A9Dk13N+3+KEIuMkBEg5UjoFYApABsArANIAxhcXF14fTyRehga72XxuVqubNQD/ADgAsA/gLwAmJ0QEI3kkCgH6JsYVJ6Vn6FpYmL86Pf3aO5ZlzTXMRubxxgZsW+ikoVBYQiqVrOv62G/7T/a/q25u/gTgD07mGeB4hUIsFMISoPFkdbL4NIB88dryTSNj3Nra2p4+OjoKFM742DDSBvLzV3ZNs/HNw4e/fAvgdwB1AP8CTlgNjDAEaCzFOFn9smEYxWJx+U5tu3bjsE6yxVRuJHQcQG89ksg7hmFgPp8v13Z2vtrd3asAeMLDbGASYQiQ5Un5fC6XfTObzd6tVCqGrLiwsBquWCKysnL96O+nTz+rbm79IJEYKJwGJUAVhZJz7mIu99alSxfvldbXzzHl7RCKe8HEE4m1tdVj0zQ/efTo1x8BHPJwUia2KHNBoDHjAC5kMpliNjdzt1t5kuGVo0HTui/XUwyut2wnvMrlcnxqaurrudnZeV4gqFAoDTwIgXPc+rPLy1c/fvCgknEt3624V2m/e5ET9LmYgsaWSqXM0tLiF1weyT0xASJIifvq9eK1t2u1nRskiIWNrHyvxTX5mY9HRGLLJMqVys0Pbr3/HoAk7+jK8AiCqPcz6XT6w7pTbVyrMZDyVGWImCDisZ3zvs8Y/q2Mg4MD6Lr+KQ9bZRgFhRCpQck7WSgsrW5tb1Pd5/HuWr9bMU7JE//i3i2nElHOVfbCz6X1y7dvf/QGb5iBYTQIAePC+fPv1uusSXXXdqaIa0lx3x/dY5lHnGdcRTH33t6fMNLpO9yAFK6+JMhFfiBylEiTrVZrzm1EvZVNvHN/+8ujvKFXpCgp3p1HLmjMM9Nc4TnAks4HKg8QwWSj0aAG5oEIdKYss6772w+9Y9w5vJwPDw8pZMWSXPcjqyIwtra2euXxRrVP+PDEDHChCo76fB4BFkYa7t//Hl/e+7zAn3vLQgcqAloqmUwFrnRPyqAL8jrKxsTExCQPH18pqkZGQats5wJU72XI1cdvTBDi8bjYyUUiwJypqdcjI4ajvOZjSKUHNAzugWGj3W53LB8liR3iQTV41LAsSxCIXEZ7dyIvELquy0vdvnkQ1MgY64AuqIRntRoWPIQCvRBEgHemsGIZKGaPW2xTFYuNdZpYKPh0dBlBBFgSREhiUr7ZbKLdZk5stTQkEonwJFjmRl7MOfFHy5ZQVnMUbnWUJxARehYWmpQDYhnihaqMOmuvsIJFyZMjQHgjDHRpgqhlNLz2Q4RlWcLAkTqxk4tD1Cc0/KwuQxVCp0oiFot1DBg5B06rE7ONnhM5rJj49BSVB+wBSvHoIDYHAVAR8F0Fjh6aKKOESBsa9qEdvg8MA+z4qZMC/Y7/HCg9YJ9CIWJh29n0B1ZCFQFf5qMBOyQTxzS8D4geEHo16sQdnYSMRtleyMoTCb6cdhhF2ZG5/x96IRDHMiJnu49o/Mro/xWVjodGMccfAAAAAElFTkSuQmCC) top / 100% auto no-repeat, url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAtCAYAAADoSujCAAAFYklEQVR4Xu1ZW2wUVRj+z+xO3bQJuK2kta1tsbEYldg+KvXy0K5JxU1QqtKitrSvhKuvRsODMfHBENH41vCmEk1FoD6ZqIm8GWlSQiFWKGR9wBuULuxljvnOZXdmdy67s9g1pl+Yhpk558z//fdzlpE3Goio9dlnnp7+8ezZtxhjxDkGiz+Ee30V7okR/mUyGcpmc8QYqTlEpmlSLHaP59c457Y15bAjR95J7t174BTnPEJEWXyvFIYPgbojn8sHyhc0gBNTKq8DYBUFqL5c/USBBDCvsMpawzAM+7dd5QiygDvttYJ0egjuKnxFFvCcuQaIOC3gCj8LKL/jgVb6t2BZlvBhv/X9hIPy6xjCMlXXGsTIQv8VhApiUV/qxYBzroPYE0H+LYppHQnoGAiVhaTmWf3qgGU5ClnVWQjgYQygg69YSIkMI4wnOhQfqhKH+SpFo1GHwIZhiGdVw6V5K0XgqqLDrBKwQCwWo1wuL2aappNQpSj5smsc+BFwnVApQKLBNGvqRSLRSKGNcGulgaAsVBuqN54D+Vy+sIJKqWUIIlCTFWqF0rogwTyyYRABxuvIwZZG7XsDB4II1BUVJKHAbrSuLqSgA7nqOiAmMubYFTmKUylK3c22JayyHkpZo2bU4nIRz54oqJ3OZbOZP3z9KMBGmoT/sOJb7TaMGWRGzd9RRvyypatZFFAjNhLRIwMD/d8tLJwXj+Xxh8gLjmMQnafd8rXfO72myjSiamP9xPAwffrZiQbOOQjkGWN33BTpZwFshzJE9GdLc/P14nmQdiPtmlJ7BU3bGyDtxOqZ3zsnGLXd33aFiHLwpLB7YkiWJaIbzS3N51zkKqAooHyEe3mVf7r4To6xQx6UiRWovb39B855k3KfUO00JkEDK+l0embTfS3lQWsTQp/aOYVCWDst5IWi8Ix6untooP/x94kIR3nwBNlUuSCoDmBi+uTJU99v2/bkkk4I9iNDCC6fFzXq1LLTvUotoAlLAlKc7dtH5ocTI8vKfaBEsbsPQwCSIQ5uNDY1vdfR0e7wiaLWS4W0D9PuVO4yAJQB4fV+obf3QRocHNynsg8UmHFLDBpBFgCwyMrMzPEvE4khHLQWPiz9XfpsmWYdz3Rc2ONDu7XMPLpt3T0+djzx3MglIsKBLjIPLOCJQAJKYBHMy8tXD46OvpRyJ+EUzs1V7DEjtc8oEokUtL9nz8Tl19+Y+MAmfNpP+0AgAXmsLtR15/TpuSvxe+PJXa++ctuNhIwHD4uo5wXTG4YQXq1PU1OTq/v37R+Lx1tuqux3izHmq/2KCCgw1Y/f/vDYx/Otba1P7B4fu4ZuEYJJPy5aWRMpEpKkdPGD4LikC3Kanp66fOjQ4WTnA93Xdcwhefi5TkGwSgapD2GscFZo7c3DBzeZDebR2dmvdi4uXrKlQWe/pAMUGteXRl/fQzQ5OTEzPv7aJxs2bITmbxHRX3BXxphn5rGjYgI2EqiMuPCLifXRsaPPLy39+u6ZM3OPXli86LCE/gVHtgey9QC2bOmjF3fs+DmZfOHtx7b2/6ICdRVVn4huViq8iKNKLaChXAkE8BMU5iNL5b6Z+3rrwsL5A6lU6qlU6rfuz098QZxbQmicSLw8upM6OzuWurq6vh0aGp7t2dx7TbkL0jS0/zcRrXrtvLxQNQEbETgxSOACIdxrQnz+3E8PW5YVN03TbGxsyvVs7r2oKqseg8wGl1lRl+tvYEEITcDmUpoIyj7I4B6EdMwgbnS20+0J8jtcBoEKwUNvnGoiYLMG/gshtfBogbVF8BwBqXsauAy0bwXl+EpwVwi4QdUJvb5geDcEXsc61vE/wz+/UHncBige+wAAAABJRU5ErkJggg==) bottom / 100% auto no-repeat }
+#perform .track .slot::after { top: 12px; bottom: 12px; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAYAAADPRbkKAAAB5UlEQVR4XsVYAU7DMAy0U1XsBTwHeAJ/4AEg7QGDL/EJ9qaOxshJk2alSdpI2522SpXa5hzbZztMeTwQ0ePL89Pbz/l8YmYS0YfdhfQ+/OM9MelvGAa6XH6JmaZ3iPq+p8NBP7kOEUm+6Z/5+jy9vn8cv0WkJ6JB11vCFAxQpsLMnjEA09rKWjn8Z09UNMBtLIB3hIiE9YMRuzzg4mXNbfeCtTbdwN0ecC/A4odoacAqlVIOTACa4JO2SKCWxKzicK+QWUJFLORhLpRrHtAsgrmg6zobwkBldg01A6A6ZL0KZSV0i4zGQoSAWOeArITWDNAXYfHvyBkT4ibLo5bEsZIgwMbxLm7ilhyAJfHE3bU0uQ0sGeBCSETqRt4Ii0q8W4Wq8XdryNxKNOWABzCAEu1v7ka1SQeaEHe+uRuFymiu+qbYkKA4JTVdF7zfFEJ+95EBlM6wGSYbPIADmzq9WiWGNhNpO906E4MtmBUwd7hQ8xF0HrB2jCrYOg9Ai4DhuL/ZzrjWC0FlaByjB5qaOd8FAmU0nYNbc8CdFqJgujjQpIdceysxDos5vvFcCBhCW1BKYpfBAi1lV93o7oEGPtQnMZQ9o623EkCY+WCrfSIDitDV2q2VGIot+lGrxNCRMvF+1pY/jE2SS2futqQAAAAASUVORK5CYII=) top / 100% auto repeat-y }
+</style>
+<script>
+(function(){   // v70 볼륨: 눈금 · 세로 VOLUME 만들기 + 트랙 = 키 9개 위 ~ 아래 (손잡이 끝 = 키 판 위 · 아래 끝)
+  function $(i){ return document.getElementById(i); }
+  var H = document.documentElement, tr = $('track'), kn = $('knob'); if (!tr || !kn) return;
+  function mk(cls, f, txt){ var e = document.createElement(txt ? 'b' : 'i'); e.className = 'vs ' + cls; e.style.setProperty('--f', f); if (txt) e.textContent = txt; tr.insertBefore(e, tr.querySelector('.slot')); }
+  [0, .25, .5, .75, 1].forEach(function(f){ mk('tk2' + (f % .5 ? ' mn' : ''), f); });
+  [[0, '100'], [.5, '50'], [1, '0']].forEach(function(x){ mk('nm', x[0], x[1]); });
+  mk('vl', .5, 'VOLUME');
+  function grid(){
+    var ks = [].slice.call(document.querySelectorAll('#perform .key')).map(function(k){ return k.getBoundingClientRect(); })
+      .filter(function(r){ return r.width > 20 && Math.abs(r.width - r.height) < 3; });
+    if (ks.length < 9) return null;
+    ks.sort(function(p, q){ return q.width - p.width; }); ks = ks.slice(0, 9);   // 작은 폰에선 키가 50 보다 작음 → 정사각 키 중 큰 9개
+    var rows = []; ks.forEach(function(r){ var t = rows.find(function(x){ return Math.abs(x.t - r.top) < 3; }); if (!t) rows.push(t = {t: r.top, b: r.bottom}); });
+    rows.sort(function(p, q){ return p.t - q.t; }); if (rows.length < 3) return null;
+    return {top: rows[0].t, bot: rows[rows.length - 1].b};
+  }
+  function align(){
+    var f = (parseFloat(kn.style.top) - 18) / Math.max(1, tr.clientHeight - 36);
+    tr.style.flex = tr.style.height = tr.style.marginTop = '';
+    var g = grid();
+    if (g) {
+      var r0 = tr.getBoundingClientRect(), mt = parseFloat(getComputedStyle(tr).marginTop) || 0;
+      tr.style.flex = '0 0 auto'; tr.style.height = (g.bot - g.top) + 'px'; tr.style.marginTop = (mt + g.top - r0.top) + 'px';
+    }
+    if (isFinite(f)) kn.style.top = (18 + Math.min(1, Math.max(0, f)) * (tr.clientHeight - 36)) + 'px';
+  }
+  var tm = 0; function later(){ clearTimeout(tm); tm = setTimeout(align, 120); }
+  addEventListener('resize', later);
+  new MutationObserver(later).observe(H, {attributes: true, attributeFilter: ['data-view']});
+  setTimeout(align, 400);
+})();
+</script>
 </body></html>
