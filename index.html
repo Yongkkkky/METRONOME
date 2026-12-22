@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>METRONOME</title>
 <meta name="description" content="무대용 메트로놈 · 셋리스트 · 탭 템포 · 오프라인">
-<meta name="stage-metronome-build" content="1ed570b1092f">
+<meta name="stage-metronome-build" content="0c14a0e6123b">
 <meta name="theme-color" content="#d4d2cf">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2311,7 +2311,7 @@ html[data-sss] #lib #lbody .lg.live>.lr.set{background:transparent;box-shadow:no
   <!-- ===== 연주 (v36: 새 LIVE 디자인) ===== -->
   <main id="perform" class="view">
     <section class="lsec plate"><div class="pk" id="lList"></div><div class="pmt pmB"><span class="npH"><span class="npT">Practice</span><span class="npS">연습</span></span><span class="npC">MODE<b>02</b></span><button type="button" id="prAdd" class="pradd" aria-label="지금 BPM 으로 새 곡 만들기"><b>+</b></button><span class="npD">30–300 BPM&ensp;PRACTICE METRONOME</span><i class="npK"></i><i class="npL"></i></div><div class="lempty" id="lEmpty" hidden>이 셋리스트는 비어 있어요.
-SETS에서 곡을 추가하세요.</div></section>
+오른쪽 아래 + 로 곡을 넣으세요.</div><button type="button" id="lAdd" class="ladd" aria-label="곡 추가"><b>+</b></button></section>
     <section class="lsec lcd">
       <div class="gh" id="gh"></div>
       <div class="ltop"><svg class="mico3" viewBox="0 0 20 22" aria-hidden="true"><path class="mb" d="M7 1.5h6l5 19H2z"/><path class="ms" d="M4.8 12.5h10.4"/><path class="mp" d="M10 15.5L15 5"/><circle class="mw" cx="13.1" cy="8.6" r="1.9"/></svg><span class="lpos" id="lPos"></span>
@@ -2462,7 +2462,7 @@ SETS에서 곡을 추가하세요.</div></section>
         <p class="gnote" id="bkMsg"></p>
       </section>
 
-      <footer class="gft"><span>SOUND ENGINE</span><b id="gEng"></b><span class="gv">STAGE METRONOME&ensp;·&ensp;V71</span></footer>
+      <footer class="gft"><span>SOUND ENGINE</span><b id="gEng"></b><span class="gv">STAGE METRONOME&ensp;·&ensp;V72</span></footer>
     </div></div>
   </main>
   <nav class="tabbar" id="tabs">
@@ -2492,7 +2492,7 @@ SETS에서 곡을 추가하세요.</div></section>
 </div></div>
 <div id="menu" class="ask sheet" hidden><div class="askbox"><div id="menuT" class="mt2"></div><div id="menuB" class="mbtns"></div></div></div>
 <div id="rn" class="ask" hidden><div class="askbox"><h3 id="rnT">셋 리스트 이름</h3><input id="rnIn" class="txt" maxlength="40" placeholder="셋 리스트 이름" enterkeyhint="done"><div class="askbtns"><button id="rnNo" class="btn"><span class="lgd">CANCEL</span></button><button id="rnOk" class="btn pri"><span class="lgd">SAVE</span></button></div></div></div>
-<div id="pick" class="ask sheet" hidden><div class="askbox"><div id="pickT" class="mt2"></div><div id="pickL" class="picker"><div class="psh" id="psh"><div class="lsb" id="pkS"><svg class="lsi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg><input id="pkQ" type="search" placeholder="검색" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="추가할 곡 검색"><button type="button" class="lsx" id="pkQx" aria-label="검색어 지우기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4"/></svg></button></div></div></div><button id="pickOk" class="btn pri"><span class="lgd">DONE</span></button></div></div>
+<div id="pick" class="ask sheet" hidden><div class="askbox"><div id="pickT" class="mt2"></div><div id="pickL" class="picker"><div class="psh" id="psh"><div class="lsb" id="pkS"><svg class="lsi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg><input id="pkQ" type="search" placeholder="검색" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="추가할 곡 검색"><button type="button" class="lsx" id="pkQx" aria-label="검색어 지우기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4"/></svg></button><button type="button" class="pknew" id="pkNew" aria-label="새 곡으로 넣기" hidden><b>+</b></button></div><div class="qsg" id="qSg" hidden></div></div></div><button id="pickOk" class="btn pri"><span class="lgd">DONE</span></button><div class="qbtns" id="qBtns" hidden><button id="qNo" class="btn"><span class="lgd">CANCEL</span></button><button id="qAdd" class="btn pri"><span class="lgd">ADD</span></button></div></div></div>
 
 <div id="ask" class="ask" hidden><div class="askbox"><p id="askMsg"></p><p id="askSub" class="asub" hidden></p><div class="askbtns"><button id="askNo" class="btn"><span class="lgd">CANCEL</span></button><button id="askOk" class="btn pri"><span class="lgd">OK</span></button></div></div></div>
 
@@ -2705,6 +2705,7 @@ function mkVer(o,id){
   fixPattern(v);return v;
 }
 function mkSong(name,o){return {id:uid(),name:String(name||'').slice(0,40),vers:[mkVer(o)]}}
+var LIB_MAX=1000;   /* v72: SONGS 최대 곡 수 (예전 300) */
 var lib=[],sets=[],curSet=0,curPos=0,practiceId=null,liveId=null,vIdx={};
 var DEF_SND={tapSnd:true,subOn:true,freq:1700,lenMs:26,type:'click',vol:1,wake:true,fl:'band',flm:'acc',fli:.8,mix:false};
 var snd={tapSnd:true,subOn:true,freq:1700,lenMs:26,type:'click',vol:1,wake:true,fl:'band',flm:'acc',fli:.8,mix:false,th:'light'};   /* v42: mix=false = 무대 모드 (무음 스위치·잠금에도 울림) */
@@ -2759,14 +2760,16 @@ function fixSetName(n,i){n=String(n||'').slice(0,40);var m=/^세트리스트\s*(
 function applyState(j,old){
   try{
     if(j&&Array.isArray(j.lib)){   /* GitHub 판: 곡이 하나도 없는 목록도 그대로 */
-      lib=j.lib.slice(0,300).map(function(x,i){
+      lib=j.lib.slice(0,LIB_MAX).map(function(x,i){
         var name=String(x.name||'곡 '+(i+1)).slice(0,40);
         if(old||!Array.isArray(x.vers)){   /* v3 → v4: 예전 곡 id를 그대로 버전 id로 써서 Setlist가 유지됨 */
           return {id:uid(),name:name,vers:[mkVer(x,String(x.id||uid()))]};
         }
         var vs=x.vers.slice(0,20).map(function(v){return mkVer(v,String(v.id||uid()))});
         if(!vs.length)vs=[mkVer()];
-        return {id:String(x.id||uid()),name:name,vers:vs};
+        var so={id:String(x.id||uid()),name:name,vers:vs};
+        if(Array.isArray(x.alias)){var al=x.alias.filter(function(a){return typeof a==='string'&&a.trim()}).map(function(a){return a.slice(0,40)}).slice(-20);if(al.length)so.alias=al}   /* v72: 같은 곡 다른 제목 (빠른 추가에서 SAME 고른 것) */
+        return so;
       });
       reindex();
       cps={};prTmp=null;
@@ -3828,7 +3831,7 @@ function renderPerform(first){
   var ent=lEntries(set,tmp);
   var sig=(tmp?'T':'t')+set.id+'|'+ent.map(function(e){return e.tmp?'*':[e.id,e.v.bpm,nameOf(e.v),e.v.label||''].join(',')}).join(';');
   $('lEmpty').hidden=!!ent.length;
-  if(!ent.length)$('lEmpty').textContent=lib.length?'이 셋리스트는 비어 있어요.\nSETS에서 곡을 추가하세요.':'아직 곡이 없어요.\nSONGS에서 + 로 곡을 만드세요.';   /* GitHub 판: 곡이 하나도 없으면 SONGS 부터 */
+  if(!ent.length)$('lEmpty').textContent=(lib.length?'이 셋리스트는 비어 있어요.':'아직 곡이 없어요.')+'\n오른쪽 아래 + 로 곡을 넣으세요.';   /* v72: LIVE 에서 바로 */   /* GitHub 판: 곡이 하나도 없으면 SONGS 부터 */
   wl.tmp=tmp;
   var rebuilt=false;
   if(first||wl.sig!==sig||!list.firstChild){
@@ -4856,7 +4859,8 @@ $('rnIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDe
 var pkIdx=-1;
 /* v68: 곡 추가 창 — 송 목록처럼: 맨 위 검색칸(평소엔 숨김 · 끌어내리면 나옴 · 치는 중/검색어 있으면 위에 붙음 · 제목·버전·초성) · 줄 = 제목 · 버전·원곡 · 큰 BPM · + */
 var pkQ='';
-function pkShow(){var q=$('pkQ');return !!pkQ||(!!q&&document.activeElement===q)}
+var qa={on:false,first:-1,n:0,items:null,near:null};   /* v72: LIVE 빠른 곡 추가 (곡 추가 창을 같이 씀) — on · 처음 넣은 자리 · 넣은 수 · 붙여넣기 목록 · 혹시 이 곡? */
+function pkShow(){var q=$('pkQ');return qa.on||!!pkQ||(!!q&&document.activeElement===q)}
 function pkHideTop(){var h=$('psh'),pk=$('pickL');if(!h||!pk||!h.offsetHeight)return 0;return (parseFloat(getComputedStyle(pk).paddingTop)||0)+h.offsetHeight}
 function pkSync(){var h=$('psh'),pk=$('pickL');if(!h)return;var on=pkShow();h.classList.toggle('stk',on);h.classList.toggle('sc',on&&pk.scrollTop>1);pkFix()}
 /* GitHub v70: 검색 중 (칸에 커서 · 검색어 있음) = 창을 지금 자리에 고정 (아래에 붙어 있다 결과가 줄면 내려가던 것 → 키보드 뒤로 숨음) · 목록 높이 = 키보드 위 보이는 곳까지 */
@@ -4880,18 +4884,18 @@ function pkRows(){
   while(n){p=n.previousSibling;if(n!==h)pk.removeChild(n);n=p}
   if(h&&pk.firstChild!==h)pk.insertBefore(h,pk.firstChild);
   lib.forEach(function(s){s.vers.forEach(function(v){
-    if(q&&!(qHit(s.name,q)||(v.label&&qHit(v.label,q))))return;
+    if(q&&!(qHit(s.name,q)||(v.label&&qHit(v.label,q))||(s.alias&&s.alias.some(function(a){return qHit(a,q)}))))return;   /* v72: 별칭으로도 찾음 */
     cnt++;
     var r=el('div','pr');r.dataset.id=v.id;
     var inf=el('div','inf');inf.appendChild(el('div','nm',s.name||'곡'));var sb=subOf(v);if(sb)inf.appendChild(el('div','sb',sb));
     r.appendChild(inf);r.appendChild(el('span','mt',String(Math.round(+v.bpm)||0)));
     r.appendChild(iconBtn('pick',IC.plus,'추가'));pk.appendChild(r);
   })});
-  if(q&&!cnt){var e=el('div','lnone');e.appendChild(el('b',null,'찾는 곡이 없어요'));e.appendChild(el('span',null,'곡 이름 · 버전(아티스트) 이름 · 초성으로 찾아요'));pk.appendChild(e)}
-  if(!q&&!lib.length){var e0=el('div','lnone');e0.appendChild(el('b',null,'아직 곡이 없어요'));e0.appendChild(el('span',null,'SONGS 에서 + 로 곡을 먼저 만드세요'));pk.appendChild(e0)}   /* GitHub 판: 빈 목록 안내 */
+  if(q&&!cnt){var e=el('div','lnone');e.appendChild(el('b',null,'찾는 곡이 없어요'));e.appendChild(el('span',null,qa.on?'오른쪽 + 를 누르면 지금 LIVE 값으로 새 곡이 돼요':'곡 이름 · 버전(아티스트) 이름 · 초성으로 찾아요'));pk.appendChild(e)}
+  if(!q&&!lib.length){var e0=el('div','lnone');e0.appendChild(el('b',null,'아직 곡이 없어요'));e0.appendChild(el('span',null,qa.on?'곡 이름을 치고 오른쪽 + 를 누르세요':'SONGS 에서 + 로 곡을 먼저 만드세요'));pk.appendChild(e0)}   /* GitHub 판: 빈 목록 안내 */
   var sp=$('pksp');if(!sp){sp=el('div','pksp');sp.id='pksp';sp.setAttribute('aria-hidden','true')}
   pk.appendChild(sp);sp.style.height='0px';
-  if(!q&&pk.clientHeight){var pb=parseFloat(getComputedStyle(pk).paddingBottom)||0,need=pkHideTop()+pk.clientHeight-(sp.offsetTop+pb);if(need>0)sp.style.height=Math.ceil(need)+'px'}   /* 곡이 적어도 숨길 수 있게 */
+  if(!q&&!qa.on&&pk.clientHeight){var pb=parseFloat(getComputedStyle(pk).paddingBottom)||0,need=pkHideTop()+pk.clientHeight-(sp.offsetTop+pb);if(need>0)sp.style.height=Math.ceil(need)+'px'}   /* 곡이 적어도 숨길 수 있게 */
   pkSync();
 }
 function openPick(i){
@@ -4904,12 +4908,14 @@ function openPick(i){
 }
 function closePick(){
   $('pick').hidden=true;var i=pkIdx;pkIdx=-1;
+  if(qa.on){qaEnd();return}   /* v72: LIVE 빠른 추가 끝 */
   if(view==='lib'&&libTab==='sets'){var g=lbEl().querySelector('.lg[data-i="'+i+'"]');if(g&&g.classList.contains('open'))revealLg(g)}
 }
 $('pickL').addEventListener('click',function(e){
   var b=e.target.closest('[data-a="pick"]');if(!b||pkIdx<0)return;
   var st=sets[pkIdx],v0=getSong(b.closest('.pr').dataset.id);if(!st||!v0)return;
   st.songs.push(addCopy(v0).id);save();if(view==='lib')renderLib();
+  if(qa.on){qaMark(st.songs.length-1);toast('넣었어요 · '+nameOf(v0)+' · '+st.songs.length+'곡');qaClear();return}   /* v72 */
   toast('추가했어요 · '+st.songs.length+'곡');
 });
 $('pickOk').addEventListener('click',closePick);
@@ -4941,7 +4947,7 @@ $('ltags').addEventListener('click',function(e){
   lbScroll[libTab]=lbEl().scrollTop;libTab=t.dataset.t;renderLib(lbScroll[libTab]||0);
 });
 $('libAdd').addEventListener('click',function(){
-  if(libTab==='songs'){if(lib.length<300)openEd('new');return}
+  if(libTab==='songs'){if(lib.length<LIB_MAX)openEd('new');return}
   openNewSet();
 });
 /* 목록 누르기 */
@@ -5499,6 +5505,137 @@ initDb(0);
   }
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
 })();
+/* ===== v72 (GitHub 판 · 2026-12-23): LIVE 빠른 곡 추가 =====
+   LIVE 곡 목록 오른쪽 아래 + → 곡 추가 창을 '빠른 추가' 모양으로 (검색칸 늘 보임 · 키보드 바로).
+   - 이름을 치면 SONGS 곡이 걸러짐 → 줄의 + = 그 곡 (저장된 값 그대로) 을 지금 LIVE 셋 맨 끝에.
+   - 검색칸 오른쪽 + = 그 이름으로: 이름이 같은 곡 (띄어쓰기 · 대소문자 · 기호 · 괄호 안 무시 · 별칭 포함) 이 있으면 그 곡,
+     비슷한 곡이 있으면 '혹시 이 곡?' SAME (그 곡 + 이 이름을 별칭으로 기억) / NEW,
+     없으면 지금 LIVE 값 (BPM · TAP 임시 BPM · 박자 · 음표 · 강세 · GUIDE) 으로 새 곡 → SONGS 에도 저장.
+   - 여러 줄 붙여넣기 (카톡 곡 목록) = 줄마다 번호 · 키 표기를 떼고 목록으로: 있는 곡 = 그 곡 · 없는 곡 = 박자만 고름 (나머지는 LIVE 값) → ADD.
+   - DONE (또는 창 밖): 멈춰 있으면 LIVE 가 새로 넣은 첫 곡으로 · 재생 중이면 그대로 (템포 안 바뀜). */
+function qaNorm(t){return qNorm(String(t||'').replace(/[(\[（【][^)\]）】]*[)\]）】]/g,'')).replace(/[^0-9a-z\u3131-\u318e\uac00-\ud7a3]/g,'')}
+function qaClean(t){
+  t=String(t||'').replace(/\u00a0/g,' ').trim();
+  t=t.replace(/^(?:\d{1,2}\s*[.)\]:\-–]\s*|\(\d{1,2}\)\s*|[-•·*▪◦]\s*)/,'');   /* 1.  1)  (1)  -  • */
+  t=t.replace(/\s*[(\[]\s*[A-G](?:#|b|♯|♭)?m?\s*[)\]]\s*$/,'');               /* 끝의 (G) [Am] */
+  t=t.replace(/\s+[-–—]\s*[A-G](?:#|b|♯|♭)?m?\s*$/,'');                         /* 끝의 - G */
+  return t.replace(/\s+/g,' ').trim().slice(0,40);
+}
+function qaLev(a,b){if(a===b)return 0;var m=a.length,n=b.length,p=[],c,i,j;if(!m)return n;if(!n)return m;for(j=0;j<=n;j++)p[j]=j;for(i=1;i<=m;i++){c=[i];for(j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a.charCodeAt(i-1)===b.charCodeAt(j-1)?0:1));p=c}return p[n]}
+function qaScore(a,b){if(!a||!b)return 0;var s=1-qaLev(a,b)/Math.max(a.length,b.length);if(Math.min(a.length,b.length)>=3&&(a.indexOf(b)>=0||b.indexOf(a)>=0))s=Math.max(s,.8);return s}
+function qaNames(s){return s.alias?[s.name].concat(s.alias):[s.name]}
+function qaExact(name){var n=qaNorm(name),i,k,ns;if(!n)return null;for(i=0;i<lib.length;i++){ns=qaNames(lib[i]);for(k=0;k<ns.length;k++)if(qaNorm(ns[k])===n)return lib[i]}return null}
+function qaNear(name){var n=qaNorm(name),best=null,bs=0;if(n.length<2)return null;lib.forEach(function(s){qaNames(s).forEach(function(x){var sc=qaScore(n,qaNorm(x));if(sc>bs){bs=sc;best=s}})});return bs>=.6?best:null}
+function qaAlias(s,name){var n=qaNorm(name);if(!n||qaNorm(s.name)===n)return;s.alias=s.alias||[];if(s.alias.some(function(a){return qaNorm(a)===n}))return;s.alias.push(String(name).slice(0,40));if(s.alias.length>20)s.alias.shift()}
+function qaMark(pos){if(qa.first<0)qa.first=pos;qa.n++}
+function qaLiveVals(mt){   /* 지금 LIVE 값 (박자를 따로 고르면 그 박자 기본값 음표 · 강세) */
+  var o={bpm:Math.round(+L.bpm||120),beats:L.beats,sub:L.sub,pattern:L.pattern.slice(),mt:L.mt||'',ci:ciOf(L)};
+  if(mt&&mt!==meterOf(L)){var M=METERS.filter(function(x){return x[0]===mt})[0];if(M){var D=dflt71(M[1],M[0]);o.beats=M[1];o.mt=M[0];o.sub=D.sub;o.pattern=D.pattern}}
+  return o;
+}
+function qaPutOld(s,alias){var st=sets[curSet],v=s&&s.vers[0];if(!st||!v)return false;st.songs.push(addCopy(v).id);qaMark(st.songs.length-1);if(alias)qaAlias(s,alias);return true}
+function qaPutNew(name,mt){
+  var st=sets[curSet];if(!st||!name)return false;
+  if(lib.length>=LIB_MAX){toast('SONGS 가 가득 찼어요 · '+LIB_MAX+'곡');return false}
+  var s=mkSong(name,qaLiveVals(mt));lib.push(s);reindex();st.songs.push(addCopy(s.vers[0]).id);qaMark(st.songs.length-1);return s;
+}
+function qaSync(){var b=$('pkNew'),q=$('pkQ');if(!b||!q)return;b.hidden=!qa.on;b.disabled=!qa.on||!qaClean(q.value)}
+function qaSg(o){   /* 혹시 이 곡? — o = {name, s} · null = 숨김 */
+  qa.near=o;var w=$('qSg');if(!w)return;w.textContent='';w.hidden=!o;if(!o)return;
+  var t=el('div','qst');t.appendChild(el('span',null,'혹시'));t.appendChild(el('b',null,o.s.name));t.appendChild(el('span','qsb',Math.round(o.s.vers[0].bpm)+' BPM'));t.appendChild(el('span',null,'?'));w.appendChild(t);
+  var bs=el('div','qsbt'),a=bEl('qsame','SAME'),n=bEl('qnew','NEW');a.dataset.a='same';n.dataset.a='new';bs.appendChild(a);bs.appendChild(n);w.appendChild(bs);
+}
+function qaClear(){var q=$('pkQ');q.value='';$('pkQx').hidden=true;pkQ='';qaSg(null);pkRows();qaSync();$('pickL').scrollTop=0;try{q.focus()}catch(e){}}
+function qaNew(name){var s=qaPutNew(name,null);if(s){save();var v=s.vers[0];toast('새 곡 · '+name+' · '+v.bpm+' BPM · '+meterOf(v)+' · '+(SUBN[v.sub]||v.sub))}qaClear()}
+function qaSubmit(){
+  var q=$('pkQ'),name=qaClean(q.value);if(!name){try{q.focus()}catch(e){}return}
+  var ex=qaExact(name);
+  if(ex){if(qaPutOld(ex,null)){save();toast('넣었어요 · '+ex.name+' · '+sets[curSet].songs.length+'곡')}qaClear();return}
+  var nr=qaNear(name);
+  if(nr&&!(qa.near&&qa.near.name===name)){qaSg({name:name,s:nr});try{q.focus()}catch(e){}return}   /* 한 번 더 + = NEW */
+  qaNew(name);
+}
+function openQuick(){
+  if(!sets[curSet])return;
+  qa.on=true;qa.first=-1;qa.n=0;qa.items=null;qa.near=null;
+  var o=$('pick'),q=$('pkQ');o.classList.add('qa');o.classList.remove('qrev');$('qBtns').hidden=true;$('pickOk').hidden=false;
+  q.placeholder='곡 이름';q.setAttribute('enterkeyhint','done');q.setAttribute('aria-label','넣을 곡 이름');
+  openPick(curSet);
+  $('pickL').scrollTop=0;qaSg(null);qaSync();
+  try{q.focus()}catch(e){}   /* 누른 그 순간에 — 아이폰 키보드가 바로 뜸 */
+}
+function qaEnd(){   /* closePick 에서 — 창은 이미 닫힘 */
+  var o=$('pick'),q=$('pkQ'),first=qa.first,n=qa.n;
+  qa.on=false;qa.items=null;o.classList.remove('qa','qrev');$('qBtns').hidden=true;$('pickOk').hidden=false;qaSg(null);
+  q.placeholder='검색';q.setAttribute('enterkeyhint','search');q.setAttribute('aria-label','추가할 곡 검색');$('pkNew').hidden=true;
+  try{q.blur()}catch(e){}
+  pkSync();
+  if(view!=='perform'){if(n)save();return}
+  if(n&&first>=0&&!playing)gotoPos(first);   /* 멈춰 있으면 새로 넣은 첫 곡으로 */
+  else{if(playing&&!liveId&&perfSong())carrySong(perfSong());renderPerform(true)}   /* 재생 중 = 지금 곡 · 템포 그대로 */
+  if(n)save();
+}
+function qaReview(ls){   /* 여러 줄 붙여넣기 → 목록 */
+  var mt=meterOf(L);
+  qa.items=ls.slice(0,60).map(function(n){var ex=qaExact(n);if(ex)return {name:n,s:ex,k:'old'};var nr=qaNear(n);return {name:n,s:nr,k:nr?'near':'new',same:false,mt:mt}});
+  $('pick').classList.add('qrev');$('pickOk').hidden=true;$('qBtns').hidden=false;qaSg(null);
+  try{$('pkQ').blur()}catch(x){}
+  qaRows();
+}
+function qaRows(){
+  var pk=$('pickL'),h=$('psh'),n=pk.lastChild,p;while(n){p=n.previousSibling;if(n!==h)pk.removeChild(n);n=p}
+  qa.items.forEach(function(it,i){
+    var r=el('div','pr qr'),inf=el('div','inf'),sb=el('div','sb'),old=it.k==='old'||(it.k==='near'&&it.same);r.dataset.i=i;
+    inf.appendChild(el('div','nm',it.name));
+    if(it.k==='old')sb.textContent='SONGS'+(it.s.name!==it.name?' · '+it.s.name:'');
+    else if(it.k==='near'){var c=el('button','qch'+(it.same?' on':''));c.dataset.a='qsame';c.appendChild(el('span',null,'혹시 '));c.appendChild(el('b',null,it.s.name));c.appendChild(el('span',null,it.same?' · SAME':' ?'));sb.appendChild(c)}
+    else sb.textContent='NEW';
+    inf.appendChild(sb);r.appendChild(inf);
+    if(old)r.appendChild(el('span','mt',String(Math.round(+it.s.vers[0].bpm)||0)));
+    else{var m=el('button','qmt',it.mt);m.dataset.a='qmt';m.setAttribute('aria-label','박자 바꾸기');r.appendChild(m)}
+    r.appendChild(iconBtn('qdel',IC.x,'빼기'));pk.appendChild(r);
+  });
+  var cnt=qa.items.length,b=$('qAdd');b.querySelector('.lgd').textContent=cnt?'ADD '+cnt:'ADD';b.disabled=!cnt;pk.scrollTop=0;
+  var o=$('pick');o.classList.remove('pks');o.style.removeProperty('--pkTop');o.style.removeProperty('--pkH');pkSync();   /* 창 높이를 목록에 맞춰 다시 (곡이 적을 때 연 창이면 목록이 잘리던 것) */
+}
+(function(){
+  var q=$('pkQ'),pk=$('pickL');
+  $('lAdd').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openQuick()});
+  $('pkNew').addEventListener('pointerdown',function(e){e.preventDefault()});   /* 눌러도 검색칸 커서 그대로 (키보드 안 내려감) */
+  $('pkNew').addEventListener('click',function(e){e.preventDefault();if(qa.on)qaSubmit()});
+  $('qSg').addEventListener('pointerdown',function(e){if(e.target.closest('button'))e.preventDefault()});
+  $('qSg').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b||!qa.on||!qa.near)return;var o=qa.near;
+    if(b.dataset.a==='same'){if(qaPutOld(o.s,o.name)){save();toast('넣었어요 · '+o.s.name+' (‘'+o.name+'’ 도 이 곡으로 기억)',2600)}qaClear()}
+    else if(b.dataset.a==='new')qaNew(o.name);
+  });
+  q.addEventListener('input',function(){if(!qa.on)return;qaSync();if(qa.near&&qaClean(q.value)!==qa.near.name)qaSg(null)});
+  q.addEventListener('paste',function(e){
+    if(!qa.on)return;
+    var t='';try{t=(e.clipboardData||window.clipboardData).getData('text')||''}catch(x){}
+    var ls=t.split(/\r\n|\r|\n/).map(qaClean).filter(Boolean);
+    if(ls.length<2)return;   /* 한 줄은 그냥 붙여넣기 */
+    e.preventDefault();qaReview(ls);
+  });
+  pk.addEventListener('pointerdown',function(e){if(qa.on&&!qa.items&&e.target.closest('[data-a="pick"]'))e.preventDefault()});
+  pk.addEventListener('click',function(e){
+    if(!qa.on||!qa.items)return;
+    var b=e.target.closest('[data-a]'),r=b&&b.closest('.qr'),i=r?+r.dataset.i:-1,it=qa.items[i];if(!it)return;
+    if(b.dataset.a==='qsame')it.same=!it.same;
+    else if(b.dataset.a==='qmt'){var M=METERS.filter(function(x){return x[0]===it.mt})[0],tmp={beats:M?M[1]:4,mt:it.mt,sub:2,pattern:[]};meterStep(tmp,1,true);it.mt=meterOf(tmp)}
+    else if(b.dataset.a==='qdel')qa.items.splice(i,1);
+    else return;
+    qaRows();
+  });
+  $('qNo').addEventListener('click',function(){qa.items=null;$('pick').classList.remove('qrev');$('qBtns').hidden=true;$('pickOk').hidden=false;pkRows();qaSync();try{q.focus()}catch(e){}});
+  $('qAdd').addEventListener('click',function(){
+    if(!qa.on||!qa.items||!qa.items.length)return;
+    var add=0,stop=false;
+    qa.items.forEach(function(it){if(stop)return;var ok=it.k==='old'?qaPutOld(it.s,null):(it.k==='near'&&it.same)?qaPutOld(it.s,it.name):qaPutNew(it.name,it.mt);if(ok)add++;else stop=true});
+    save();toast('넣었어요 · '+add+'곡 · 지금 '+sets[curSet].songs.length+'곡',2400);
+    closePick();
+  });
+})();
 })();
 </script>
 
@@ -5558,5 +5695,73 @@ initDb(0);
 #pick.pks{align-items:start}
 #pick.pks .askbox{margin-top:var(--pkTop,0px)}
 #pick.pks .picker{height:var(--pkH,58vh);max-height:none}
+</style>
+<style id="v72">/* ===== v72 (GitHub 판 · 2026-12-23): LIVE 빠른 곡 추가 ===== */
+/* LIVE 곡 목록 오른쪽 아래 + (PRESET 명판 + 와 같은 검정 블록 · 주황 +) — LIVE 화면에서만 */
+#perform .ladd{display:none}
+html[data-view="perform"] #perform .ladd{display:flex}
+#perform .ladd{position:absolute;right:14px;bottom:12px;z-index:4;width:38px;height:32px;margin:0;padding:0;align-items:center;justify-content:center;border:0;border-radius:4px;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  background:linear-gradient(135deg,#2c2c2a,#282826 50%,#262624);color:#e6e3da;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 1px 0 0 rgba(255,255,255,.06),inset 0 -2px 0 rgba(0,0,0,.35),0 0 0 1.5px #0b0a09,0 2px 3px rgba(18,14,10,.3)}
+#perform .ladd b{font:500 21px/1 var(--n-ft);color:#ff7a3d;margin-top:-2px}
+#perform .ladd:active{background:#1c1c1a;box-shadow:inset 0 2px 4px rgba(0,0,0,.75),0 0 0 1.5px #0b0a09,0 1px 1px rgba(18,14,10,.3)}
+
+/* 곡 추가 창 = 빠른 추가 모양 (.qa): 검색칸 늘 보임 · 오른쪽 끝 + = 새 곡으로 넣기 */
+#pick .lsb .pknew{flex:none;width:36px;height:28px;min-height:0;margin:0 3px 0 2px;padding:0;display:grid;place-items:center;border:0;border-radius:4px;cursor:pointer;transform:none;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(135deg,#2c2c2a,#282826 50%,#262624);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 0 0 1.5px #0b0a09,0 2px 3px rgba(18,14,10,.25)}
+#pick .lsb .pknew[hidden]{display:none}
+#pick .lsb .pknew b{font:500 20px/1 var(--n-ft);color:#ff7a3d;margin-top:-2px}
+#pick .lsb .pknew:disabled{opacity:.38;cursor:default}
+#pick .lsb .pknew:active:not(:disabled){background:#1c1c1a;box-shadow:inset 0 2px 4px rgba(0,0,0,.75),0 0 0 1.5px #0b0a09}
+
+/* 혹시 이 곡? 줄 (검색칸 바로 아래) */
+#pick .qsg{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:7px 7px 7px 12px;border-radius:6px;background:rgba(232,83,31,.09);box-shadow:inset 0 0 0 1px rgba(232,83,31,.35)}
+#pick .qsg[hidden]{display:none}
+#pick .qsg .qst{flex:1;min-width:0;font:500 14px/1.3 var(--ui);color:#3a3933;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pick .qsg .qst b{font-weight:700;color:#22211d;margin:0 3px 0 4px}
+#pick .qsg .qst .qsb{color:var(--n-dim);font-size:12px;margin-right:1px}
+#pick .qsg .qsbt{display:flex;gap:8px;flex:none}
+#pick .qsg button{height:32px;min-height:0;margin:0;padding:0 11px;border:0;border-radius:4px;transform:none;cursor:pointer;font:600 12px/1 var(--n-ft);letter-spacing:.1em}
+#pick .qsg .qsame{background:linear-gradient(160deg,#ef6531,#e8571f 55%,#e2511c);color:#fff7ee;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 1.5px #0b0a09,0 2px 3px rgba(18,14,10,.25)}
+#pick .qsg .qnew{background:linear-gradient(135deg,#2c2c2a,#282826 50%,#262624);color:#e6e3da;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1.5px #0b0a09,0 2px 3px rgba(18,14,10,.25)}
+#pick .qsg button:active{transform:translateY(1px)}
+
+/* 붙여넣기 목록 (.qrev): 검색칸 숨김 · 줄 = 이름 · SONGS/NEW/혹시 · 오른쪽 = BPM 또는 박자 블록 · × */
+#pick.qrev .psh{display:none}
+#pick .picker .pr.qr .sb{color:var(--n-dim);letter-spacing:.02em}
+#pick .picker .qr .qmt{min-width:54px;height:32px;min-height:0;margin:0;padding:0 10px;border:0;border-radius:4px;transform:none;cursor:pointer;font:500 17px/1 var(--n-ft);color:#efebe1;letter-spacing:.02em;
+  background:linear-gradient(135deg,#2c2c2a,#282826 50%,#262624);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),0 0 0 1.5px #0b0a09,0 2px 3px rgba(18,14,10,.25)}
+#pick .picker .qr .qmt:active{background:#1c1c1a}
+#pick .picker .qr .qch{display:inline-block;max-width:100%;margin:-2px 0 0;padding:3px 8px;min-height:0;border:0;border-radius:4px;transform:none;cursor:pointer;font:500 12px/1.25 var(--ui);color:#8a3b15;background:rgba(232,83,31,.1);box-shadow:inset 0 0 0 1px rgba(232,83,31,.4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+#pick .picker .qr .qch b{font-weight:700;color:#22211d}
+#pick .picker .qr .qch.on{color:#fff7ee;background:#e8571f;box-shadow:inset 0 0 0 1px rgba(11,10,9,.55)}
+#pick .picker .qr .qch.on b{color:#fff7ee}
+#pick .picker .qr .mv[data-a="qdel"]{color:#d8d4ca}
+#pick .qbtns{display:grid;grid-template-columns:1fr 1fr}
+#pick .qbtns[hidden]{display:none}
+#pick #pickOk[hidden]{display:none}
+/* 아래 두 버튼 = 확인 창(#ask) 의 CANCEL · OK 와 같은 모양 (main.css 의 '#ask .askbtns' 규칙을 그대로 옮김) */
+#pick .qbtns .btn.pri .lgd{color:#f8e2d8}
+#pick .qbtns .btn:not(.pri) .lgd{color:#3d3630;text-shadow:none;filter:none;-webkit-text-stroke:0;-webkit-mask-image:var(--lg-grain);mask-image:var(--lg-grain);-webkit-mask-size:32px 32px;mask-size:32px 32px}
+#pick .qbtns .btn.pri .lgd{color:#f8cdbc;text-shadow:none;filter:none;-webkit-text-stroke:0;-webkit-mask-image:var(--lg-grain);mask-image:var(--lg-grain);-webkit-mask-size:32px 32px;mask-size:32px 32px}
+#pick .qbtns .btn:not(.pri) .lgd{color:rgba(61,54,48,0.88);text-shadow:var(--dp) 0 0 rgba(61,54,48,0.06),var(--dn) 0 0 rgba(61,54,48,0.06),0 var(--dp) 0 rgba(61,54,48,0.06),0 var(--dn) 0 rgba(61,54,48,0.06),var(--dp) var(--dp) 0 rgba(61,54,48,0.02),var(--dn) var(--dp) 0 rgba(61,54,48,0.02),var(--dp) var(--dn) 0 rgba(61,54,48,0.02),var(--dn) var(--dn) 0 rgba(61,54,48,0.02)}
+#pick .qbtns .btn.pri .lgd{color:rgba(248,205,188,0.88);text-shadow:var(--dp) 0 0 rgba(248,205,188,0.06),var(--dn) 0 0 rgba(248,205,188,0.06),0 var(--dp) 0 rgba(248,205,188,0.06),0 var(--dn) 0 rgba(248,205,188,0.06),var(--dp) var(--dp) 0 rgba(248,205,188,0.02),var(--dn) var(--dp) 0 rgba(248,205,188,0.02),var(--dp) var(--dn) 0 rgba(248,205,188,0.02),var(--dn) var(--dn) 0 rgba(248,205,188,0.02)}
+#pick .qbtns .btn.pri .lgd{color:rgb(239,235,225);-webkit-text-stroke:0;filter:none}
+#pick .qbtns .btn.pri .lgd{-webkit-mask-image:var(--wl-g1);mask-image:var(--wl-g1);-webkit-mask-size:42.667px 42.667px;mask-size:42.667px 42.667px;-webkit-mask-repeat:repeat;mask-repeat:repeat}
+#pick .qbtns .btn.pri .lgd{opacity:0.849}
+#pick .qbtns .btn.pri .lgd{text-shadow:var(--dp) 0 0 rgba(239,235,225,0.06),var(--dn) 0 0 rgba(239,235,225,0.06),0 var(--dp) 0 rgba(239,235,225,0.06),0 var(--dn) 0 rgba(239,235,225,0.06),var(--dp) var(--dp) 0 rgba(239,235,225,0.02),var(--dn) var(--dp) 0 rgba(239,235,225,0.02),var(--dp) var(--dn) 0 rgba(239,235,225,0.02),var(--dn) var(--dn) 0 rgba(239,235,225,0.02)}
+#pick .qbtns{gap:12px}
+#pick .qbtns .btn{min-height:48px;margin:0;border:0;border-radius:4px;transform:none;font:600 15px/1 var(--ui);letter-spacing:-.005em;
+  background:linear-gradient(135deg,#2c2c2a,#282826 50%,#262624);color:#e6e3da;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 1px 0 0 rgba(255,255,255,.06),inset 0 -2px 0 rgba(0,0,0,.35),0 0 0 1.5px #0b0a09,0 2px 3px rgba(18,14,10,.3)}
+#pick .qbtns .btn.pri{background:linear-gradient(160deg,#ef6531,#e8571f 55%,#e2511c);color:#fff7ee;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 1px 0 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(90,20,0,.3),0 0 0 1.5px #0b0a09,0 2px 3px rgba(18,14,10,.3)}
+#pick .qbtns .btn:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.55),0 0 0 1.5px #0b0a09}
+#pick .qbtns .btn{font:600 14px/1 var(--n-ft);letter-spacing:.14em;text-indent:.14em}
+#pick .qbtns .btn{text-indent:0;letter-spacing:0}
+#pick .qbtns .btn:not(.pri){background:linear-gradient(135deg,#e6e5e1,#dfded9 50%,#dad9d4);color:#25221e;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 1px 0 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(60,50,40,.14),0 0 0 1.5px #0b0a09,0 2px 3px rgba(18,14,10,.3)}
+#pick .qbtns .btn:not(.pri):active{background:#d6d5d0;box-shadow:inset 0 2px 4px rgba(40,34,20,.3),0 0 0 1.5px #0b0a09}
+#pick .qbtns .btn:not(.pri) .lgd{color:#25221e;opacity:1}
 </style>
 </body></html>
